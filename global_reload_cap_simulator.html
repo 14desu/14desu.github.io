@@ -16,7 +16,7 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Navyfield Global server gunner reload cap estimator">
+    <meta name="description" content="Navyfield Global server gunner and torpedo sailor reload cap estimator">
     <meta name="sailor-api-base" content="https://navyfield-simulator-api.14desu.workers.dev">
     <title>Reload Cap Simulator</title>
     <link href="common/styles.css?v=20261018-1" rel="stylesheet">
@@ -33,7 +33,7 @@
         });
     </script>
     <link href="./common/calculators.css?v=20261018-1" rel="stylesheet">
-    <link href="./global_reload_cap_simulator.css?v=20261018-1" rel="stylesheet">
+    <link href="./global_reload_cap_simulator.css?v=20261122-torpedo-v1" rel="stylesheet">
 </head>
 <body class="sb-nav-fixed nf-tool-page nf-page-global-reload-cap-simulator nf-cap-calculator">
 <!-- Google Tag Manager (noscript) -->
@@ -53,7 +53,7 @@
                 <header class="cap-hero">
                     <div>
                         <h1><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="pageTitle">Reload Cap Simulator</span></h1>
-                        <p data-i18n="pageDescription">Compare reload-cap progress across combinations of current level and delayed class-change level for Global server gunners.</p>
+                        <p data-i18n="pageDescription">Compare gun and torpedo caps by current and delayed class-change level.</p>
                     </div>
                     <span class="cap-server-badge"><i class="fa-solid fa-globe"></i> <span data-i18n="serverFixed">Global server fixed</span></span>
                 </header>
@@ -84,9 +84,9 @@
                                         <button class="btn btn-outline-secondary active" type="button" data-path-filter="final" data-i18n="final" aria-pressed="true">Final</button>
                                     </div>
                                 </div>
-                                <select id="class-change-preset" class="visually-hidden" tabindex="-1" aria-hidden="true" disabled><option value="">Select a gunner path</option></select>
+                                <select id="class-change-preset" class="visually-hidden" tabindex="-1" aria-hidden="true" disabled><option value="">Select a gunner or torpedo path</option></select>
                                 <div class="dropdown">
-                                    <button id="class-change-preset-toggle" class="form-select preset-custom-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" disabled><span class="preset-custom-placeholder">Select a gunner path</span></button>
+                                    <button id="class-change-preset-toggle" class="form-select preset-custom-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" disabled><span class="preset-custom-placeholder">Select a gunner or torpedo path</span></button>
                                     <div id="class-change-preset-menu" class="dropdown-menu preset-custom-menu"></div>
                                 </div>
                             </div>
@@ -146,6 +146,9 @@
                             </div>
                             <p class="form-text" data-i18n="veteranHelp">The shared Veteran count applies to every cell, and all remaining crew are treated as Experts. The Global server Veteran limit is 50% of total crew.</p>
                         </div>
+                        <div id="torpedo-cap-controls" class="matrix-controls" hidden>
+                            <p id="torpedo-cap-help" class="form-text" data-i18n="torpedoCapHelp">Torpedo cap: 760,800 weighted ability (45% type, normal torpedo launchers; excludes mine silos).</p>
+                        </div>
                         <div class="matrix-wrap">
                             <table class="table table-bordered cap-matrix" aria-describedby="matrix-help">
                                 <thead id="matrix-head"></thead>
@@ -174,6 +177,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 <script src="./common/scripts.js"></script>
-<script type="module" src="./global_reload_cap_simulator.js?v=20261004-cap-titles-v1"></script>
+<script type="module" src="./global_reload_cap_simulator.js?v=20261122-torpedo-description-v3"></script>
 </body>
 </html>

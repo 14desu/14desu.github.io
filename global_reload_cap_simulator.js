@@ -11,6 +11,9 @@ import {
     const SAILOR_CATALOG_VERSION = "20261002-1";
     const SAILOR_CATALOG_SCHEMA = 2;
     const GLOBAL_RELOAD_ABILITY_CAP = 1_860_000;
+    // Normal torpedo launchers (B >= 50), 45% cap, full crew: T=317, W=T*2400.
+    // Reverse NF/analysis/sources/02_weapons/torpedo_reload_current_main_trace.md §11.
+    const GLOBAL_TORPEDO_ABILITY_CAP = 760_800;
     const MAXIMUM_LEVEL = 125;
     const DEFAULT_LEVELS = [80, 90, 100, 110, 125];
     const DEFAULT_LATE_LEVELS = [80, 90, 100, 110, 125];
@@ -21,32 +24,38 @@ import {
     const DEFAULT_SAILOR_TYPE = "superEliteRepair";
     const TEXT = {
         en: {
-            pageTitle: "Reload Cap Simulator", pageDescription: "Compare reload-cap progress across combinations of current level and delayed class-change level for Global server gunners.", serverFixed: "Global server fixed", setupTitle: "Sailor setup",
+            pageTitle: "Reload Cap Simulator", pageDescription: "Compare gun and torpedo caps by current and delayed class-change level.", serverFixed: "Global server fixed", setupTitle: "Sailor setup",
             server: "Server", nation: "Nation", pathPreset: "Class change path preset", all: "All", final: "Final", sailorPreset: "Sailor preset", enhancementItem: "Sailor enhancement item", appliedPath: "Applied class change path",
             step: "Step", className: "Class", requiredLevel: "Required Lv.", actualLevel: "Actual class change Lv.", lateApply: "Late apply", crewGrowth: "Crew growth", potential: "Potential", accuracy: "Accuracy", reload: "Reload", torpedo: "Torpedo", antiAir: "Anti-air", repair: "Repair", restore: "Restore", engine: "Engine", aircraft: "Aircraft", fighter: "Fighter", bomber: "Bomber",
             pathHelp: "By default, delayed class change applies to every stage after Lv.12 Sailor. Checked classes use the matrix row's delayed level; unchecked classes use their required level. A class can never change earlier than its preceding stage.",
             matrixTitle: "Estimation Reload cap rate & Repair speed", veterans: "Veterans", veteranHelp: "The shared Veteran count applies to every cell, and all remaining crew are treated as Experts. The Global server Veteran limit is 50% of total crew.", low: "Low", reloadCap100: "100% reload cap", unavailableHelp: "Gray cells are unavailable because the delayed class-change level exceeds the current level.",
             targetMatrixTitle: "Minimum Veterans for 100% reload cap & Repair speed", targetMatrixHelp: "Each cell finds the minimum Veterans needed to reach 100% reload cap within the 50% Veteran limit. All remaining crew are treated as Experts.", targetCornerTitle: "Minimum Veterans<br>Repair speed", minimumVeterans: "Veterans", veteranLimitExceeded: "Requires over 50% Veterans",
-            displayLanguage: "Display language", globalServer: "Global server", selectNation: "Select a nation", loadingNations: "Loading nations…", selectGunnerPath: "Select a gunner path", none: "None", boost20: "Premium Sailors / increase +20%", noGunnerPath: "No gunner class change path was found for this nation.", loadingCatalog: "Loading sailor catalog…", catalogUnavailable: "Catalog unavailable", loadFailed: "Failed to load sailor catalog",
+            displayLanguage: "Display language", globalServer: "Global server", selectNation: "Select a nation", loadingNations: "Loading nations…", selectWeaponPath: "Select a gunner or torpedo path", none: "None", boost20: "Premium Sailors / increase +20%", noWeaponPath: "No gunner or torpedo class change path was found for this nation.", loadingCatalog: "Loading sailor catalog…", catalogUnavailable: "Catalog unavailable", loadFailed: "Failed to load sailor catalog",
             matrixLateLevel: "Matrix Late Lv.", lateClassChangeAria: (name) => `${name} late class change`, lateFlow: (level) => `Late change · matrix row (min Lv.${level})`, classChangeFlow: (level) => `Class change Lv.${level}`,
             cornerTitle: "Reload cap rate<br>Repair speed", details: "Details", detailsAria: "Show ability and personnel details", currentLevel: "Current level", columnAria: (index) => `Column ${index} current level`, lateLevel: "Late class change level", rowAria: (index) => `Row ${index} late class change level`,
             startsAt: (name, level) => `${name} starts at Lv.${level}`, lateExceedsCurrent: (late, current) => `Late Lv.${late} > Current Lv.${current}`, veteranMaximum: (maximum, entered) => `Veteran max ${maximum} / entered ${entered}`,
             reloadAbility: "Reload", repairAbility: "Repair", experts: "Experts", crew: "Crew", reloadCapAbility: "Reload cap ability",
             summaryNation: "Nation", summaryClass: "Class", summarySailor: "Sailor", summaryEnhancement: "Enhancement", enhancement20: "+20% enhancement", noEnhancement: "No enhancement",
+            torpedoMatrixTitle: "Torpedo ability, cap progress & Repair speed", torpedoCornerTitle: "Torpedo cap progress<br>Torpedo ability<br>Repair speed", torpedoAbility: "Torpedo ability", torpedoCap100: "100% torpedo cap", torpedoCapAbility: "Weighted torpedo cap ability",
+            torpedoTargetMatrixTitle: "Minimum Veterans for 100% torpedo cap, Torpedo ability & Repair speed", torpedoTargetCornerTitle: "Minimum Veterans<br>Torpedo ability<br>Repair speed", torpedoTargetMatrixHelp: "Each cell finds the minimum Veterans needed for the 760,800 torpedo cap within the 50% Veteran limit and shows the repair speed at that Veteran count. All remaining crew are treated as Experts.",
+            torpedoCapHelp: "Torpedo cap: 760,800 weighted ability (45% type, normal torpedo launchers; excludes mine silos).",
         },
         ko: {
-            pageTitle: "연사상한 계산기", pageDescription: "글로벌 서버 포병의 현재 레벨과 늦전직 레벨 조합별 연사캡 도달률을 비교합니다.", serverFixed: "글로벌 서버 고정", setupTitle: "수병 설정",
+            pageTitle: "연사상한 계산기", pageDescription: "현재 레벨·늦전직 레벨별 연사캡과 어뢰캡 진행도를 비교합니다.", serverFixed: "글로벌 서버 고정", setupTitle: "수병 설정",
             server: "서버", nation: "국가", pathPreset: "전직 트리 프리셋", all: "전체", final: "최종", sailorPreset: "수병 프리셋", enhancementItem: "수병 강화 아이템", appliedPath: "적용 전직 트리",
             step: "단계", className: "병종", requiredLevel: "전직 가능 Lv.", actualLevel: "실제 전직 Lv.", lateApply: "늦전직 적용", crewGrowth: "수병수 성장", potential: "잠재", accuracy: "명중", reload: "연사", torpedo: "어뢰", antiAir: "대공", repair: "수리", restore: "보수", engine: "기관", aircraft: "함재", fighter: "전투", bomber: "폭격",
             pathHelp: "기본적으로 Lv.12 수병 이후의 모든 단계에 늦전직을 적용합니다. 체크한 병종은 행렬의 늦전직 레벨을, 체크하지 않은 병종은 전직 가능 레벨을 사용합니다. 앞 단계보다 먼저 전직할 수는 없습니다.",
             matrixTitle: "연사캡 도달률 및 수리속도 예상", veterans: "사관", veteranHelp: "입력한 사관수는 모든 셀에 공통으로 적용되며, 나머지 수병은 모두 숙련병으로 계산합니다. 글로벌 서버의 사관 상한은 총수병수의 50%입니다.", low: "낮음", reloadCap100: "연사캡 100%", unavailableHelp: "회색 셀은 늦전직 레벨이 현재 레벨보다 높아 계산할 수 없습니다.",
             targetMatrixTitle: "연사캡 100% 최소 사관수 및 수리속도", targetMatrixHelp: "각 셀은 총수병수의 50% 사관 한도 안에서 연사캡 100%를 달성하는 최소 사관수를 찾습니다. 나머지 수병은 모두 숙련병으로 계산합니다.", targetCornerTitle: "최소 사관수<br>수리속도", minimumVeterans: "사관", veteranLimitExceeded: "사관 50% 초과 필요",
-            displayLanguage: "표시 언어", globalServer: "Global server", selectNation: "국가를 선택하세요", loadingNations: "국가 목록을 불러오는 중…", selectGunnerPath: "포병 전직 트리를 선택하세요", none: "강화 없음", boost20: "프리미엄 수병 / 전체 20% 강화", noGunnerPath: "이 국가의 포병 전직 트리를 찾지 못했습니다.", loadingCatalog: "수병 카탈로그를 불러오는 중…", catalogUnavailable: "카탈로그를 사용할 수 없습니다", loadFailed: "수병 카탈로그를 불러오지 못했습니다",
+            displayLanguage: "표시 언어", globalServer: "Global server", selectNation: "국가를 선택하세요", loadingNations: "국가 목록을 불러오는 중…", selectWeaponPath: "포병·어뢰병 전직 트리를 선택하세요", none: "강화 없음", boost20: "프리미엄 수병 / 전체 20% 강화", noWeaponPath: "이 국가의 포병·어뢰병 전직 트리를 찾지 못했습니다.", loadingCatalog: "수병 카탈로그를 불러오는 중…", catalogUnavailable: "카탈로그를 사용할 수 없습니다", loadFailed: "수병 카탈로그를 불러오지 못했습니다",
             matrixLateLevel: "Table 늦전직 Lv.", lateClassChangeAria: (name) => `${name} 늦전직`, lateFlow: (level) => `늦전직 · 행렬 행 적용 (최소 Lv.${level})`, classChangeFlow: (level) => `전직 Lv.${level}`,
             cornerTitle: "연사캡 도달률<br>수리속도", details: "상세", detailsAria: "어빌리티와 인원 상세 표시", currentLevel: "현재 레벨", columnAria: (index) => `${index}열 현재 레벨`, lateLevel: "늦전직 레벨", rowAria: (index) => `${index}행 늦전직 레벨`,
             startsAt: (name, level) => `${name}은(는) Lv.${level}부터 시작합니다`, lateExceedsCurrent: (late, current) => `늦전직 Lv.${late} > 현재 Lv.${current}`, veteranMaximum: (maximum, entered) => `사관 상한 ${maximum} / 입력 ${entered}`,
             reloadAbility: "연사", repairAbility: "수리", experts: "숙련병", crew: "수병수", reloadCapAbility: "연사캡 적용 어빌리티",
             summaryNation: "국가", summaryClass: "병종", summarySailor: "수병", summaryEnhancement: "강화", enhancement20: "전체 20% 강화", noEnhancement: "강화 없음",
+            torpedoMatrixTitle: "어뢰어빌·어뢰캡 진행도 및 수리속도", torpedoCornerTitle: "어뢰캡 진행도<br>어뢰어빌<br>수리속도", torpedoAbility: "어뢰어빌", torpedoCap100: "어뢰캡 100%", torpedoCapAbility: "어뢰캡 적용 가중어빌",
+            torpedoTargetMatrixTitle: "어뢰캡 100% 최소 사관수·어뢰어빌 및 수리속도", torpedoTargetCornerTitle: "최소 사관수<br>어뢰어빌<br>수리속도", torpedoTargetMatrixHelp: "각 셀은 총수병수의 50% 사관 한도 안에서 어뢰캡 760,800을 달성하는 최소 사관수와 해당 사관수의 수리속도를 표시합니다. 나머지 수병은 모두 숙련병으로 계산합니다.",
+            torpedoCapHelp: "어뢰캡은 가중어빌 760,800 기준입니다(45%형 일반 어뢰 발사관, 기뢰 제외).",
         },
     };
     let selectedLanguage = "en";
@@ -57,6 +66,8 @@ import {
         initialLevel = 1,
         reloadGrowth = 9,
         reloadAbility = 27,
+        torpedoGrowth = 9,
+        torpedoAbility = 27,
         repairGrowth = 9,
         repairAbility = 27,
         crewGrowth = 5,
@@ -64,6 +75,7 @@ import {
     } = {}) {
         return {
             id, name, initialLevel, reloadGrowth, reloadAbility,
+            torpedoGrowth, torpedoAbility,
             repairGrowth, repairAbility, crewGrowth, crewCount,
         };
     }
@@ -76,6 +88,8 @@ import {
                     ? pairedGrowth
                     : 9,
             reloadAbility: specialty === "reload" ? 30 : 27,
+            torpedoGrowth: specialty === "torpedo" ? specializedGrowth : 9,
+            torpedoAbility: specialty === "torpedo" ? 30 : 27,
             repairGrowth: specialty === "repair" ? specializedGrowth : 9,
             repairAbility: specialty === "repair" ? 30 : 27,
         });
@@ -89,6 +103,8 @@ import {
                     ? pairedGrowth
                     : 10,
             reloadAbility: specialty === "reload" ? 36 : 27,
+            torpedoGrowth: specialty === "torpedo" ? specializedGrowth : 10,
+            torpedoAbility: specialty === "torpedo" ? 36 : 27,
             repairGrowth: specialty === "repair" ? specializedGrowth : 10,
             repairAbility: specialty === "repair" ? 36 : 27,
         });
@@ -99,6 +115,8 @@ import {
             initialLevel: 12,
             reloadGrowth: specialty === "reload" ? specializedGrowth : 10,
             reloadAbility: specialty === "reload" ? 223 : 140,
+            torpedoGrowth: specialty === "torpedo" ? specializedGrowth : 10,
+            torpedoAbility: specialty === "torpedo" ? 223 : 140,
             repairGrowth: specialty === "repair" ? specializedGrowth : 10,
             repairAbility: specialty === "repair" ? 223 : 140,
             crewCount: 110,
@@ -106,9 +124,9 @@ import {
     }
 
     const GLOBAL_SAILOR_TYPES = [
-        globalSailorType("nfXSailor", "NF X Sailor Lv12", { initialLevel: 12, reloadGrowth: 18, reloadAbility: 251, repairGrowth: 18, repairAbility: 251, crewCount: 110 }),
-        globalSailorType("advancedHero", "Advanced Hero Sailor Lv12", { initialLevel: 12, reloadGrowth: 16, reloadAbility: 212, repairGrowth: 16, repairAbility: 212, crewCount: 110 }),
-        globalSailorType("heroSailor", "Hero Sailor Lv12", { initialLevel: 12, reloadGrowth: 14, reloadAbility: 184, repairGrowth: 14, repairAbility: 184, crewCount: 110 }),
+        globalSailorType("nfXSailor", "NF X Sailor Lv12", { initialLevel: 12, reloadGrowth: 18, reloadAbility: 251, torpedoGrowth: 18, torpedoAbility: 251, repairGrowth: 18, repairAbility: 251, crewCount: 110 }),
+        globalSailorType("advancedHero", "Advanced Hero Sailor Lv12", { initialLevel: 12, reloadGrowth: 16, reloadAbility: 212, torpedoGrowth: 16, torpedoAbility: 212, repairGrowth: 16, repairAbility: 212, crewCount: 110 }),
+        globalSailorType("heroSailor", "Hero Sailor Lv12", { initialLevel: 12, reloadGrowth: 14, reloadAbility: 184, torpedoGrowth: 14, torpedoAbility: 184, repairGrowth: 14, repairAbility: 184, crewCount: 110 }),
         eliteSailorType("elitePotential", "Elite Potential Sailor", "potential", 16),
         eliteSailorType("eliteAccuracy", "Elite Accuracy Sailor", "accuracy", 13, 11),
         eliteSailorType("eliteReload", "Elite Reload Sailor", "reload", 13, 11),
@@ -170,7 +188,7 @@ import {
     let catalogLoadState = "loading";
     let catalogLoadError = "";
     let allClassChangePaths = [];
-    let gunnerPaths = [];
+    let weaponPaths = [];
     let lateStageSelections = [];
     let pathFilterMode = "final";
     let showCellDetails = true;
@@ -221,6 +239,32 @@ import {
         return /\b(?:Gunner|Gunnery)\b/i.test(String(path.at(-1)?.name || ""));
     }
 
+    function isTorpedoPath(path) {
+        return /\bTorpedo\b.*\bMan$/i.test(String(path?.at(-1)?.name || ""));
+    }
+
+    function selectedAbilityCap() {
+        return isTorpedoPath(selectedPath())
+            ? GLOBAL_TORPEDO_ABILITY_CAP
+            : GLOBAL_RELOAD_ABILITY_CAP;
+    }
+
+    function updateWeaponLabels() {
+        const torpedo = isTorpedoPath(selectedPath());
+        const labels = {
+            matrixTitle: torpedo ? "torpedoMatrixTitle" : "matrixTitle",
+            targetMatrixTitle: torpedo ? "torpedoTargetMatrixTitle" : "targetMatrixTitle",
+            targetMatrixHelp: torpedo ? "torpedoTargetMatrixHelp" : "targetMatrixHelp",
+            reloadCap100: torpedo ? "torpedoCap100" : "reloadCap100",
+        };
+        Object.entries(labels).forEach(([key, label]) => {
+            document.querySelectorAll(`[data-i18n="${key}"]`).forEach((element) => {
+                element.textContent = t()[label];
+            });
+        });
+        el("#torpedo-cap-controls").hidden = !torpedo;
+    }
+
     function pathIdentity(path) {
         return path.map((stage) => stage.name).join("\u0000");
     }
@@ -230,8 +274,8 @@ import {
             && path.every((stage, index) => candidate[index]?.name === stage.name));
     }
 
-    function filteredGunnerPaths() {
-        const paths = allClassChangePaths.filter(isGunnerPath);
+    function filteredWeaponPaths() {
+        const paths = allClassChangePaths.filter((path) => isGunnerPath(path) || isTorpedoPath(path));
         return pathFilterMode === "all" ? paths : paths.filter(isFinalClassChangePath);
     }
 
@@ -276,7 +320,7 @@ import {
         } else {
             const placeholder = document.createElement("span");
             placeholder.className = "preset-custom-placeholder";
-            placeholder.textContent = t().selectGunnerPath;
+            placeholder.textContent = t().selectWeaponPath;
             presetToggle.append(placeholder);
         }
         presetToggle.disabled = presetSelect.disabled;
@@ -287,7 +331,7 @@ import {
 
     function renderPresetCustomDropdown() {
         presetMenu.replaceChildren();
-        gunnerPaths.forEach((path, index) => {
+        weaponPaths.forEach((path, index) => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "dropdown-item preset-path-option";
@@ -310,7 +354,7 @@ import {
     function selectedPath() {
         if (presetSelect.value === "") return null;
         const index = Number(presetSelect.value);
-        return Number.isInteger(index) ? gunnerPaths[index] || null : null;
+        return Number.isInteger(index) ? weaponPaths[index] || null : null;
     }
 
     function selectedSailorType() {
@@ -347,13 +391,14 @@ import {
         const selectedNation = sailorCatalog?.servers?.[GLOBAL_SERVER]?.nations
             ?.find((nation) => Number(nation.id) === Number(nationSelect.value));
         updateNationRequiredState();
-        presetSelect.replaceChildren(option("", t().selectGunnerPath));
+        presetSelect.replaceChildren(option("", t().selectWeaponPath));
         allClassChangePaths = [];
-        gunnerPaths = [];
+        weaponPaths = [];
         lateStageSelections = [];
         pathTableBody.replaceChildren();
         pathSection.hidden = true;
         matrixSection.hidden = true;
+        updateWeaponLabels();
 
         if (!selectedNation) {
             presetSelect.disabled = true;
@@ -365,25 +410,25 @@ import {
         allClassChangePaths = buildPaths(
             selectedNation.sailors.filter((sailor) => Number(sailor.requiredLevel) > 0),
         );
-        gunnerPaths = filteredGunnerPaths();
-        gunnerPaths.forEach((path, index) => presetSelect.append(option(String(index), pathLabel(path))));
-        presetSelect.disabled = gunnerPaths.length === 0;
+        weaponPaths = filteredWeaponPaths();
+        weaponPaths.forEach((path, index) => presetSelect.append(option(String(index), pathLabel(path))));
+        presetSelect.disabled = weaponPaths.length === 0;
 
-        if (gunnerPaths.length === 0) {
+        if (weaponPaths.length === 0) {
             renderPresetCustomDropdown();
-            setStatus(t().noGunnerPath, "warning");
+            setStatus(t().noWeaponPath, "warning");
             return;
         }
 
         const preservedIndex = previousPathIdentity === null
             ? -1
-            : gunnerPaths.findIndex((path) => pathIdentity(path) === previousPathIdentity);
+            : weaponPaths.findIndex((path) => pathIdentity(path) === previousPathIdentity);
         if (preservedIndex >= 0) {
             presetSelect.value = String(preservedIndex);
         } else {
             let bestPathIndex = 0;
-            gunnerPaths.forEach((path, index) => {
-                if (pathReloadScore(path) > pathReloadScore(gunnerPaths[bestPathIndex])) bestPathIndex = index;
+            weaponPaths.forEach((path, index) => {
+                if (pathReloadScore(path) > pathReloadScore(weaponPaths[bestPathIndex])) bestPathIndex = index;
             });
             presetSelect.value = String(bestPathIndex);
         }
@@ -468,6 +513,7 @@ import {
 
     function renderSelectedPath() {
         const path = selectedPath();
+        updateWeaponLabels();
         if (!path) {
             lateStageSelections = [];
             pathTableBody.replaceChildren();
@@ -489,9 +535,11 @@ import {
 
     function applyClassChange(state, stage) {
         state.reloadGrowth += Number(stage.abilities?.reload || 0);
+        state.torpedoGrowth += Number(stage.abilities?.torpedo || 0);
         state.repairGrowth += Number(stage.abilities?.repair || 0);
         state.crewGrowth = Number(stage.crewGrowth) || state.crewGrowth;
         state.reloadAbility += Number(stage.bonusAbilities?.reload || 0);
+        state.torpedoAbility += Number(stage.bonusAbilities?.torpedo || 0);
         state.repairAbility += Number(stage.bonusAbilities?.repair || 0);
     }
 
@@ -502,6 +550,8 @@ import {
         const state = {
             reloadGrowth: sailorType.reloadGrowth,
             reloadAbility: sailorType.reloadAbility,
+            torpedoGrowth: sailorType.torpedoGrowth,
+            torpedoAbility: sailorType.torpedoAbility,
             repairGrowth: sailorType.repairGrowth,
             repairAbility: sailorType.repairAbility,
             crewGrowth: sailorType.crewGrowth,
@@ -527,6 +577,7 @@ import {
 
         for (let nextLevel = initialLevel + 1; nextLevel <= currentLevel; nextLevel += 1) {
             state.reloadAbility += state.reloadGrowth;
+            state.torpedoAbility += state.torpedoGrowth;
             state.repairAbility += state.repairGrowth;
             state.crewCount += state.crewGrowth;
             while (classChangeIndex < scheduledStages.length
@@ -537,11 +588,14 @@ import {
         }
 
         state.reloadAbility = Math.max(0, state.reloadAbility);
+        state.torpedoAbility = Math.max(0, state.torpedoAbility);
         state.repairAbility = Math.max(0, state.repairAbility);
         state.crewCount = Math.max(1, state.crewCount);
         if (enhanced) {
             state.reloadGrowth = Math.floor(state.reloadGrowth / 9 * 11);
             state.reloadAbility = Math.floor(state.reloadAbility / 9 * 11);
+            state.torpedoGrowth = Math.floor(state.torpedoGrowth / 9 * 11);
+            state.torpedoAbility = Math.floor(state.torpedoAbility / 9 * 11);
             state.repairGrowth = Math.floor(state.repairGrowth / 9 * 11);
             state.repairAbility = Math.floor(state.repairAbility / 9 * 11);
         }
@@ -612,7 +666,7 @@ import {
         const row = document.createElement("tr");
         const corner = document.createElement("th");
         corner.scope = "col";
-        corner.innerHTML = `<span class="matrix-corner-title">${t().cornerTitle}</span>`;
+        corner.innerHTML = `<span class="matrix-corner-title">${isTorpedoPath(selectedPath()) ? t().torpedoCornerTitle : t().cornerTitle}</span>`;
         const detailsToggle = document.createElement("label");
         detailsToggle.className = "matrix-details-toggle";
         const detailsCheckbox = document.createElement("input");
@@ -677,6 +731,32 @@ import {
             rookies: 0,
             seamanAdjustmentPercent: 0,
         };
+        const repairStages = calculateAbilityStages({
+            server: GLOBAL_SERVER,
+            ability: sailor.repairAbility,
+            crewCount: sailor.crewCount,
+            condition,
+            applySeamanAdjustment: false,
+        });
+        const repairResult = calculateRepairAndStructuralDefense(GLOBAL_SERVER, {
+            repair: repairStages.seamanAdjAbility,
+            restore: 0,
+        });
+        if (isTorpedoPath(selectedPath())) {
+            // Input is displayed cumulative ability. Apply the shared Global 0.9
+            // exactly once; the resulting weighted ability is W (not raw S).
+            const weaponStages = calculateAbilityStages({
+                server: GLOBAL_SERVER,
+                ability: sailor.torpedoAbility,
+                crewCount: sailor.crewCount,
+                condition,
+                applySeamanAdjustment: false,
+            });
+            const cap = selectedAbilityCap();
+            const progress = weaponStages.serverAdjAbility >= cap ? 100
+                : Math.min(99.9, Math.round(weaponStages.serverAdjAbility / cap * 1000) / 10);
+            return { veteranCount, experts, weaponStages, progress, repairResult };
+        }
         const reloadStages = calculateAbilityStages({
             server: GLOBAL_SERVER,
             ability: sailor.reloadAbility,
@@ -690,23 +770,14 @@ import {
             0,
             false,
         );
-        const repairStages = calculateAbilityStages({
-            server: GLOBAL_SERVER,
-            ability: sailor.repairAbility,
-            crewCount: sailor.crewCount,
-            condition,
-            applySeamanAdjustment: false,
-        });
-        const repairResult = calculateRepairAndStructuralDefense(GLOBAL_SERVER, {
-            repair: repairStages.seamanAdjAbility,
-            restore: 0,
-        });
         return {
             veteranCount,
             experts,
             reloadStages,
             reloadResult,
             repairResult,
+            weaponStages: reloadStages,
+            progress: reloadResult.gunReloadAbilityCapProgressPercent,
         };
     }
 
@@ -727,7 +798,8 @@ import {
         }
 
         const calculated = calculatePersonnelPerformance(sailor, veteranCount);
-        const progress = Number(calculated.reloadResult.gunReloadAbilityCapProgressPercent) || 0;
+        const progress = Number(calculated.progress) || 0;
+        const torpedo = isTorpedoPath(path);
 
         const cell = document.createElement("td");
         cell.className = "cap-cell";
@@ -736,8 +808,13 @@ import {
         value.className = `cap-progress${progress >= 100 ? " cap-reached" : ""}`;
         value.textContent = `${progress.toFixed(1)}%`;
         const sailorDetail = document.createElement("span");
-        sailorDetail.className = "cap-detail cap-extra-detail";
-        sailorDetail.textContent = `${t().reloadAbility} ${numberFormatter.format(sailor.reloadAbility)}`;
+        sailorDetail.className = torpedo ? "cap-detail cap-torpedo-ability" : "cap-detail cap-extra-detail";
+        sailorDetail.textContent = torpedo
+            ? `${t().torpedoAbility} ${numberFormatter.format(sailor.torpedoAbility)}`
+            : `${t().reloadAbility} ${numberFormatter.format(sailor.reloadAbility)}`;
+        const personnelDetail = document.createElement("span");
+        personnelDetail.className = "cap-detail cap-extra-detail";
+        personnelDetail.textContent = `${t().veterans} ${numberFormatter.format(veteranCount)} · ${t().experts} ${numberFormatter.format(calculated.experts)}`;
         const repairSpeedDetail = document.createElement("span");
         repairSpeedDetail.className = "cap-detail cap-repair-speed";
         repairSpeedDetail.dataset.repairSpeed = String(calculated.repairResult.repairSpeedPerSecond);
@@ -745,18 +822,20 @@ import {
         const repairAbilityDetail = document.createElement("span");
         repairAbilityDetail.className = "cap-detail cap-extra-detail";
         repairAbilityDetail.textContent = `${t().repairAbility} ${numberFormatter.format(sailor.repairAbility)}`;
-        const personnelDetail = document.createElement("span");
-        personnelDetail.className = "cap-detail cap-extra-detail";
-        personnelDetail.textContent = `${t().veterans} ${numberFormatter.format(veteranCount)} · ${t().experts} ${numberFormatter.format(calculated.experts)}`;
+        if (torpedo) {
+            cell.title = `${t().currentLevel} Lv.${currentLevel}, ${t().lateLevel} Lv.${lateLevel}, ${t().torpedoAbility} ${sailor.torpedoAbility}, ${t().repairAbility} ${sailor.repairAbility}, ${t().crew} ${sailor.crewCount}, ${t().veterans} ${veteranCount}, ${t().experts} ${calculated.experts}, ${t().torpedoCapAbility} ${Math.floor(calculated.weaponStages.serverAdjAbility)} / ${selectedAbilityCap()}`;
+            cell.append(value, sailorDetail, repairSpeedDetail, repairAbilityDetail, personnelDetail);
+            return cell;
+        }
         cell.title = `${t().currentLevel} Lv.${currentLevel}, ${t().lateLevel} Lv.${lateLevel}, ${t().reloadAbility} ${sailor.reloadAbility}, ${t().repairAbility} ${sailor.repairAbility}, ${t().crew} ${sailor.crewCount}, ${t().veterans} ${veteranCount}, ${t().experts} ${calculated.experts}, ${t().reloadCapAbility} ${Math.floor(calculated.reloadStages.serverAdjAbility)} / ${GLOBAL_RELOAD_ABILITY_CAP}`;
         cell.append(value, sailorDetail, repairSpeedDetail, repairAbilityDetail, personnelDetail);
         return cell;
     }
 
-    function findMinimumVeteransForReloadCap(sailor) {
+    function findMinimumVeteransForCap(sailor) {
         const maximumVeterans = Math.floor(sailor.crewCount * 0.5);
         const maximumResult = calculatePersonnelPerformance(sailor, maximumVeterans);
-        if (Number(maximumResult.reloadResult.gunReloadAbilityCapProgressPercent) < 100) {
+        if (Number(maximumResult.progress) < 100) {
             return { reached: false, maximumVeterans, maximumResult };
         }
 
@@ -765,7 +844,7 @@ import {
         while (minimum < maximum) {
             const middle = Math.floor((minimum + maximum) / 2);
             const result = calculatePersonnelPerformance(sailor, middle);
-            if (Number(result.reloadResult.gunReloadAbilityCapProgressPercent) >= 100) maximum = middle;
+            if (Number(result.progress) >= 100) maximum = middle;
             else minimum = middle + 1;
         }
         return {
@@ -785,7 +864,7 @@ import {
 
         const enhanced = enhancementSelect.value === "all:20";
         const sailor = calculateSailor(path, currentLevel, lateLevel, enhanced);
-        const minimum = findMinimumVeteransForReloadCap(sailor);
+        const minimum = findMinimumVeteransForCap(sailor);
         if (!minimum.reached) return unavailableCell(t().veteranLimitExceeded);
 
         const calculated = minimum.result;
@@ -798,6 +877,14 @@ import {
         repairSpeed.className = "cap-detail cap-repair-speed";
         repairSpeed.dataset.repairSpeed = String(calculated.repairResult.repairSpeedPerSecond);
         repairSpeed.textContent = `${calculated.repairResult.repairSpeedPerSecond.toFixed(1)}/s`;
+        if (isTorpedoPath(path)) {
+            const ability = document.createElement("span");
+            ability.className = "cap-detail cap-torpedo-ability";
+            ability.textContent = `${t().torpedoAbility} ${numberFormatter.format(sailor.torpedoAbility)}`;
+            cell.title = `${t().currentLevel} Lv.${currentLevel}, ${t().lateLevel} Lv.${lateLevel}, ${t().crew} ${sailor.crewCount}, ${t().veterans} ${calculated.veteranCount}, ${t().experts} ${calculated.experts}, ${t().torpedoCapAbility} ${Math.floor(calculated.weaponStages.serverAdjAbility)} / ${selectedAbilityCap()}`;
+            cell.append(veteranValue, ability, repairSpeed);
+            return cell;
+        }
         cell.title = `${t().currentLevel} Lv.${currentLevel}, ${t().lateLevel} Lv.${lateLevel}, ${t().crew} ${sailor.crewCount}, ${t().veterans} ${calculated.veteranCount}, ${t().experts} ${calculated.experts}, ${t().reloadCapAbility} ${Math.floor(calculated.reloadStages.serverAdjAbility)} / ${GLOBAL_RELOAD_ABILITY_CAP}`;
         cell.append(veteranValue, repairSpeed);
         return cell;
@@ -848,7 +935,7 @@ import {
         const row = document.createElement("tr");
         const corner = document.createElement("th");
         corner.scope = "col";
-        corner.innerHTML = `<span class="matrix-corner-title">${t().targetCornerTitle}</span>`;
+        corner.innerHTML = `<span class="matrix-corner-title">${isTorpedoPath(selectedPath()) ? t().torpedoTargetCornerTitle : t().targetCornerTitle}</span>`;
         row.append(corner);
 
         columnSettings.forEach((setting) => {
@@ -894,6 +981,7 @@ import {
     function renderMatrix() {
         const path = selectedPath();
         if (!path) return;
+        updateWeaponLabels();
         renderMatrixHead();
         renderMatrixBody();
         renderTargetMatrixHead();
@@ -960,7 +1048,7 @@ import {
             setStatus(failed ? `${t().loadFailed}: ${catalogLoadError}` : t().loadingCatalog, failed ? "danger" : "secondary");
         }
         if (presetSelect.options.length > 0 && presetSelect.options[0].value === "") {
-            presetSelect.options[0].textContent = t().selectGunnerPath;
+            presetSelect.options[0].textContent = t().selectWeaponPath;
         }
         renderPresetCustomDropdown();
         const path = selectedPath();
@@ -968,8 +1056,8 @@ import {
             renderPathTable(path);
             renderClassChangeFlow(path);
             renderMatrix();
-        } else if (sailorCatalog && nationSelect.value && gunnerPaths.length === 0) {
-            setStatus(t().noGunnerPath, "warning");
+        } else if (sailorCatalog && nationSelect.value && weaponPaths.length === 0) {
+            setStatus(t().noWeaponPath, "warning");
         }
     }
 

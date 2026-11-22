@@ -1,0 +1,5 @@
+/* 이 페이지 전용 스타일. 공통 규칙은 ../site.css와 ../calculators.css에 있습니다. */
+.nf-page-global-reload-cap-simulator { --cap-hero-description-width: 760px; --cap-summary-columns: 4; --cap-blue: #1d587d; }
+:where(.nf-page-global-reload-cap-simulator) .cap-field .form-text { margin-top:.2rem; font-size:.72rem; }
+:where(.nf-page-global-reload-cap-simulator) .axis-control .form-select { width:58px; min-height:1.8rem; padding:.1rem 1.35rem .1rem .3rem; font-size:.76rem; }
+:where(.nf-page-global-reload-cap-simulator) .cap-torpedo-ability { font-size:.82rem; font-weight:700; }
