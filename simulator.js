@@ -19,6 +19,7 @@ import {
         ["fighter", "전투", "Fighter"], ["bomber", "폭격", "Bomber"], ["crewGrowth", "수병수", "Crew"],
     ];
     const SEAMAN_ADJ_ABILITIES = ABILITIES.slice(0, -1);
+    const CARRIER_AIRCRAFT_SLOTS = 8;
     const SPECIAL_LANDING_CLASS_NAMES = new Set([
         "에어본", "US 마린", "에어어설트", "로열 마린", "공수부대", "육전대",
         "팔슈름 얘거", "마리네", "GIA", "마린 프랑세즈", "V.D.V", "Morskoi", "Folgore", "San Marco",
@@ -2526,6 +2527,12 @@ import {
     function isCarrierShip(ship) {
         return String(ship?.ShipType || "").trim().toUpperCase() === "CV";
     }
+    function globalTMountAaGunnerClass(seat) {
+        if (server.value !== "global" || seat.role !== "gunner" || seat.roleIndex < 3 || seat.roleIndex > 4) {
+            return "";
+        }
+        return { 1: "Chief AA Gunner", 2: "1st AA Gunner" }[nation.value] || "";
+    }
     function defaultShipPresetIndex(seat, ship) {
         if (seat.role === "captain") {
             return pathIndexByFinalName(server.value === "korea" ? "관제병" : "Bridge Operator");
@@ -2543,6 +2550,8 @@ import {
             );
         }
         if (seat.role === "gunner" && seat.roleIndex <= 4) {
+            const aaGunnerClass = globalTMountAaGunnerClass(seat);
+            if (aaGunnerClass) return pathIndexByFinalName(aaGunnerClass);
             const nationId = Number(nation.value);
             if (nationId === 1) {
                 const reloadClassName = server.value === "korea" ? "연사 거포병" : "Reload Huge Gunner";
@@ -2567,7 +2576,7 @@ import {
             }
         }
         if (seat.role === "support") {
-            if (isCarrierShip(ship) && seat.roleIndex <= 8) {
+            if (isCarrierShip(ship) && seat.roleIndex <= CARRIER_AIRCRAFT_SLOTS) {
                 return carrierAircraftPathIndex(carrierAircraftMode);
             }
             const isBattleship = String(ship?.ShipType || "").trim().toUpperCase() === "BB";
@@ -2628,7 +2637,13 @@ import {
         if (pathIndex === "" || !Number.isInteger(numericPathIndex) || numericPathIndex < 0) return false;
         return isGunnerPath((paths[numericPathIndex] || []).map((stage) => stage.name || ""));
     }
-    function globalShipClassChangeSettings(pathIndex, mode) {
+    function globalShipClassChangeSettings(pathIndex, mode, seat) {
+        if (mode === "reload") {
+            const aaGunnerClass = globalTMountAaGunnerClass(seat);
+            if (aaGunnerClass && paths[Number(pathIndex)]?.at(-1)?.name === aaGunnerClass) {
+                return lateClassChangeSettings(pathIndex, 125, "Armament Sailor");
+            }
+        }
         if (mode !== "repair") return { levels: [], bulkLevel: "" };
         const numericPathIndex = Number(pathIndex);
         const path = pathIndex !== "" && Number.isInteger(numericPathIndex) && numericPathIndex >= 0
@@ -2642,9 +2657,11 @@ import {
             bulkLevel: path.length > startIndex ? "125" : "",
         };
     }
-    function lateClassChangeSettings(pathIndex, lateLevel) {
+    function lateClassChangeSettings(pathIndex, lateLevel, lastOnTimeClass) {
         const path = paths[Number(pathIndex)] || [];
-        const startIndex = classChangeBulkStartIndex(path);
+        const bulkStartIndex = classChangeBulkStartIndex(path);
+        const startIndex = Math.max(bulkStartIndex, path.findIndex((stage) => stage.name === lastOnTimeClass) + 1);
+        if (startIndex >= path.length) return { levels: [], bulkLevel: "" };
         const levels = Array(path.length).fill("");
         for (let index = 0; index < startIndex; index += 1) {
             levels[index] = String(path[index].requiredLevel);
@@ -2658,17 +2675,52 @@ import {
         }
         return {
             levels,
-            bulkLevel: path.length > startIndex ? String(lateLevel) : "",
+            bulkLevel: startIndex === bulkStartIndex ? String(lateLevel) : "",
         };
     }
-    function applyGlobalShipClassChangeMode(pathIndex, mode) {
-        const settings = globalShipClassChangeSettings(pathIndex, mode);
+    function carrierAircraftClassChangeSettings(pathIndex, mode) {
+        const lastOnTimeClass = {
+            F: "Fighter Pilot",
+            A: "Torpedo Bomber Pilot",
+            B: "Dive Bomber Pilot",
+        }[mode];
+        if (lastOnTimeClass && server.value === "global") {
+            return lateClassChangeSettings(pathIndex, 125, lastOnTimeClass);
+        }
+        if (mode === "A" || mode === "B") return lateClassChangeSettings(pathIndex, 90);
+        return { levels: [], bulkLevel: "" };
+    }
+    function defaultGlobalCarrierSupport(seat, mode) {
+        if (seat.roleIndex <= CARRIER_AIRCRAFT_SLOTS) {
+            const pathIndex = carrierAircraftPathIndex(mode);
+            return {
+                pathIndex,
+                typeId: mode === "F" ? "superEliteFighter" : "superEliteBomber",
+                classChange: carrierAircraftClassChangeSettings(pathIndex, mode),
+            };
+        }
+        if (seat.roleIndex === CARRIER_AIRCRAFT_SLOTS + 1) {
+            const pathIndex = pathIndexByFinalName("Chief Sonarman");
+            return {
+                pathIndex,
+                typeId: "superElitePotential",
+                classChange: lateClassChangeSettings(pathIndex, 125, "Support Sailor"),
+            };
+        }
+        return { pathIndex: pathIndexByFinalName("Chief Seaman"), typeId: "nfXSailor" };
+    }
+    function applyGlobalShipClassChangeMode(pathIndex, mode, seat) {
+        const settings = globalShipClassChangeSettings(pathIndex, mode, seat);
         actualClassChangeLevels = settings.levels;
         bulkClassChangeLevel = settings.bulkLevel;
     }
     function defaultShipLayerState(sourceState, seat, ship) {
         const state = structuredClone(sourceState);
-        const defaultPresetIndex = defaultShipPresetIndex(seat, ship);
+        const isCarrierSupport = seat.role === "support" && isCarrierShip(ship);
+        const globalCarrierSupport = server.value === "global" && isCarrierSupport
+            ? defaultGlobalCarrierSupport(seat, carrierAircraftMode)
+            : null;
+        const defaultPresetIndex = globalCarrierSupport?.pathIndex ?? defaultShipPresetIndex(seat, ship);
         state.fields ||= {};
         state.fields["sailor-preset"] = defaultPresetIndex >= 0 ? String(defaultPresetIndex) : "";
         const isGlobalRecon = server.value === "global"
@@ -2677,7 +2729,7 @@ import {
         const useGlobalGunnerMode = server.value === "global" && isGunnerShipPreset(defaultPresetIndex);
         initializeShipLayerSailorType(
             state,
-            sailorTypeForShipPreset(
+            globalCarrierSupport?.typeId ?? sailorTypeForShipPreset(
                 defaultSailorGroup,
                 defaultPresetIndex,
                 seat,
@@ -2686,33 +2738,31 @@ import {
         );
         state.fields["sailor-boost"] = defaultShipLayerBoost(seat, defaultPresetIndex);
         state.actualClassChangeLevels = [];
+        state.bulkClassChangeLevel = "";
         const lateJapaneseDpGunner = seat.role === "gunner"
             && seat.roleIndex >= 3
             && seat.roleIndex <= 4
             && Number(nation.value) === 3
             && defaultPresetIndex >= 0;
-        const lateCarrierAircraft = isCarrierShip(ship)
-            && seat.role === "support"
-            && seat.roleIndex <= 8
-            && ["A", "B"].includes(carrierAircraftMode)
-            && defaultPresetIndex >= 0;
-        if (lateCarrierAircraft) {
-            const settings = lateClassChangeSettings(defaultPresetIndex, 90);
+        const isCarrierAircraft = isCarrierSupport && seat.roleIndex <= CARRIER_AIRCRAFT_SLOTS;
+        if (globalCarrierSupport?.classChange) {
+            state.actualClassChangeLevels = globalCarrierSupport.classChange.levels;
+            state.bulkClassChangeLevel = globalCarrierSupport.classChange.bulkLevel;
+        } else if (isCarrierAircraft) {
+            const settings = carrierAircraftClassChangeSettings(defaultPresetIndex, carrierAircraftMode);
             state.actualClassChangeLevels = settings.levels;
             state.bulkClassChangeLevel = settings.bulkLevel;
         } else if (server.value === "global") {
             const settings = globalShipClassChangeSettings(
                 defaultPresetIndex,
                 useGlobalGunnerMode ? globalShipSpecialtyMode : null,
+                seat,
             );
             state.actualClassChangeLevels = settings.levels;
             state.bulkClassChangeLevel = settings.bulkLevel;
         } else if (lateJapaneseDpGunner) {
             state.actualClassChangeLevels = paths[defaultPresetIndex].map((stage) => String(stage.requiredLevel));
             state.actualClassChangeLevels[state.actualClassChangeLevels.length - 1] = "120";
-            state.bulkClassChangeLevel = "";
-        } else {
-            state.bulkClassChangeLevel = "";
         }
         state.performanceCompositions = [];
         state.performanceDetailedHeaders = [];
@@ -2748,13 +2798,13 @@ import {
         const ship = selectedShip();
         if (simulatorMode !== "ship" || !isCarrierShip(ship)) return;
         const aircraftPresetIndex = carrierAircraftPathIndex(mode);
-        const enginePresetIndex = deepestPathIndex((finalName) => server.value === "korea"
-            ? /기관병/.test(finalName)
-            : /\bEngineer\b/i.test(finalName));
+        const isGlobal = server.value === "global";
+        const enginePresetIndex = isGlobal ? -1 : deepestPathIndex((finalName) => /기관병/.test(finalName));
         const originalActiveLayer = activeShipLayer;
         shipLayers.forEach((layer, index) => {
             if (layer.role !== "support") return;
-            const targetPresetIndex = layer.roleIndex <= 8 ? aircraftPresetIndex : enginePresetIndex;
+            const isAircraftSeat = layer.roleIndex <= CARRIER_AIRCRAFT_SLOTS;
+            const targetPresetIndex = isAircraftSeat ? aircraftPresetIndex : enginePresetIndex;
             if (targetPresetIndex < 0) return;
             activateLayerForRosterEdit(index);
             const sailorGroup = shipPresetGroupForType(sailorType.value);
@@ -2763,14 +2813,9 @@ import {
             sailorType.value = sailorTypeForShipPreset(sailorGroup, targetPresetIndex, layer);
             applySailorType(false);
             boost.value = defaultShipLayerBoost(layer, targetPresetIndex);
-            if (layer.roleIndex <= 8 && ["A", "B"].includes(mode)) {
-                const settings = lateClassChangeSettings(targetPresetIndex, 90);
-                actualClassChangeLevels = settings.levels;
-                bulkClassChangeLevel = settings.bulkLevel;
-            } else {
-                actualClassChangeLevels = [];
-                bulkClassChangeLevel = "";
-            }
+            const settings = carrierAircraftClassChangeSettings(targetPresetIndex, isAircraftSeat ? mode : null);
+            actualClassChangeLevels = settings.levels;
+            bulkClassChangeLevel = settings.bulkLevel;
             calculate();
         });
         activateLayerForRosterEdit(originalActiveLayer);
@@ -2784,14 +2829,66 @@ import {
         const originalActiveLayer = activeShipLayer;
         shipLayers.forEach((layer, index) => {
             activateLayerForRosterEdit(index);
+            const conditionIndex = performanceSelectedConditionIndex;
+            const previousCondition = performanceCompositions[conditionIndex];
             const group = globalShipPresetGroupForType(sailorType.value);
-            if (!group || preset.value === "" || !isGunnerShipPreset(preset.value)) return;
-            sailorType.value = sailorTypeForShipPreset(group, preset.value, layer, mode);
-            applyGlobalShipClassChangeMode(preset.value, mode);
-            sailorType.dispatchEvent(new Event("change", { bubbles: true }));
+            if (group && isGunnerShipPreset(preset.value)) {
+                sailorType.value = sailorTypeForShipPreset(group, preset.value, layer, mode);
+                applyGlobalShipClassChangeMode(preset.value, mode, layer);
+                sailorType.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            if (mode === "reload" && layer.role === "gunner" && layer.roleIndex <= 4 && previousCondition) {
+                applyMinimumReloadCrew(layer, conditionIndex, previousCondition);
+            }
         });
         activateLayerForRosterEdit(originalActiveLayer);
         renderShipLayerTabs();
+    }
+    function applyMinimumReloadCrew(layer, conditionIndex, previousCondition) {
+        const crewCount = latestPerformanceContext?.crewCount;
+        const { veterans, experts, rookies } = previousCondition;
+        if (!Number.isInteger(crewCount) || crewCount < 1 || veterans > maximumPerformanceVeterans(crewCount)) return;
+
+        const maximumExperts = crewCount - veterans;
+        const condition = { ...previousCondition, experts: Math.min(experts, maximumExperts) };
+        condition.rookies = Math.min(rookies, maximumExperts - condition.experts);
+        const reachesCap = (expertCount) => {
+            const candidate = { ...condition, experts: expertCount, rookies: 0 };
+            const result = calculateShipLayerPerformance(layer, null, null, null, candidate);
+            return result?.performance.gunReloadAbilityCapProgressPercent === 100;
+        };
+        let canReachCap;
+        try {
+            canReachCap = reachesCap(maximumExperts);
+        } catch (error) {
+            console.error("Could not calculate minimum reload crew", error);
+            return;
+        }
+        if (canReachCap) {
+            let lower = 0;
+            let upper = maximumExperts;
+            while (lower < upper) {
+                const middle = Math.floor((lower + upper) / 2);
+                if (reachesCap(middle)) upper = middle;
+                else lower = middle + 1;
+            }
+            condition.experts = lower;
+            condition.rookies = 0;
+        }
+
+        const currentCondition = performanceCompositions[conditionIndex];
+        if (conditionIndex === performanceSelectedConditionIndex
+            && currentCondition?.veterans === condition.veterans
+            && currentCondition.experts === condition.experts
+            && currentCondition.rookies === condition.rookies) return;
+
+        performanceSelectedConditionIndex = conditionIndex;
+        performanceCompositions[conditionIndex] = condition;
+        performanceDetailedHeaders[conditionIndex] = true;
+        renderPerformanceInputs(crewCount);
+        refreshActiveLayerSummary();
+        calculatePerformance();
+        layer.state = captureShipLayerState();
     }
     function applyShipSailorPresetToRoster(group) {
         if (simulatorMode !== "ship" || !selectedShip()) return;
@@ -2813,6 +2910,7 @@ import {
                 applyGlobalShipClassChangeMode(
                     preset.value,
                     applyGlobalGunnerMode ? globalShipSpecialtyMode : null,
+                    layer,
                 );
             }
             sailorType.dispatchEvent(new Event("change", { bubbles: true }));
@@ -3556,10 +3654,10 @@ import {
             condition: summary.performanceCondition,
         });
     }
-    function calculateShipLayerPerformance(layer, fcs, rGun, tGun) {
+    function calculateShipLayerPerformance(layer, fcs, rGun, tGun, conditionOverride) {
         const summary = shipLayerSummary(layer);
         const context = summary.performanceContext;
-        const condition = summary.performanceCondition;
+        const condition = conditionOverride ?? summary.performanceCondition;
         if (!context?.abilityByType || !condition) return null;
         const seamanAdjustment = seamanAdjustmentContext();
         const input = {
@@ -4723,7 +4821,20 @@ import {
         calculate();
     });
     level.addEventListener("input", calculate);
-    sailorType.addEventListener("change", () => applySailorType());
+    sailorType.addEventListener("change", () => {
+        const finalClassName = paths[Number(preset.value)]?.at(-1)?.name || "";
+        if (sailorType.value === "superEliteRepair"
+            && server.value === "global"
+            && simulatorMode === "ship"
+            && isCarrierShip(selectedShip())
+            && /\b(?:Torpedo|Dive) Bomber (?:Pilot|SQ\.Ldr)$/i.test(finalClassName)) {
+            const settings = lateClassChangeSettings(preset.value, 90, "Special Force");
+            actualClassChangeLevels = settings.levels;
+            bulkClassChangeLevel = settings.bulkLevel;
+            setClassChangeBulkFeedback();
+        }
+        applySailorType();
+    });
     boost.addEventListener("change", calculate);
     el("#sailor-form").addEventListener("input", (event) => {
         if (event.target.matches("[data-initial-growth], [data-initial-ability], [data-hidden-growth]")) calculate();
