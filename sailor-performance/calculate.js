@@ -1,6 +1,7 @@
 import {
     calculateAbilityStages,
     calculateEngineOverheat,
+    calculateGlobalGunAccuracyCapProgressPercent,
     calculateGlobalGunReload,
     calculateGuidelineLength,
     calculateKoreaGunReload,
@@ -8,7 +9,7 @@ import {
     calculateSonarPerformance,
     findGuidelinePersonnelAdjustment,
     PERFORMANCE_FORMULAS,
-} from "./formulas/index.js?v=20261014-v4";
+} from "./formulas/index.js?v=20261215-v2";
 
 export const PERFORMANCE_SCHEMA_VERSION = 12;
 export const PERFORMANCE_ABILITY_KEYS = Object.freeze([
@@ -277,6 +278,11 @@ export function calculateSailorPerformance(input) {
                 });
             } else if (!isSonarSailor && !isTorpedoSailorClass(server, sailorClass)) {
                 if (selectedGun && selectedGun.reloadSeconds <= 0) throw new Error("selected gun has no reload time");
+                if (server === "global") {
+                    performance.gunAccuracyAbilityCapProgressPercent = calculateGlobalGunAccuracyCapProgressPercent(
+                        abilityStages.accuracy.seamanAdjAbility,
+                    );
+                }
                 const calculateGunReload = server === "global"
                     ? calculateGlobalGunReload
                     : calculateKoreaGunReload;
@@ -298,7 +304,7 @@ export function calculateSailorPerformance(input) {
                 condition,
                 currentCrew: condition.veterans + condition.experts + condition.rookies,
                 seamanAdjAbilities: Object.fromEntries(
-                    ["potential", "repair", "restore", "engine", "reload"]
+                    ["potential", "repair", "restore", "engine", "accuracy", "reload"]
                         .map((key) => [key, abilityStages[key].seamanAdjAbility]),
                 ),
                 performance,

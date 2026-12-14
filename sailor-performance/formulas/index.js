@@ -8,6 +8,10 @@ export {
     calculateShipEngineOverheat,
     calculateShipOverheatSpeed,
 } from "./engine-overheat.js";
+export {
+    calculateGlobalGunAccuracyCapProgressPercent,
+    GLOBAL_ACCURACY_ABILITY_CAP,
+} from "./gun-accuracy.js";
 export { calculateGlobalGunReload, calculateKoreaGunReload } from "./gun-reload.js";
 export { calculateGuidelineLength, findGuidelinePersonnelAdjustment } from "./guideline.js?v=20260923-rank-terms-v11";
 export {
