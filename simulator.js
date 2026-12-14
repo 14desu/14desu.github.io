@@ -7,8 +7,9 @@ import {
     calculateShipRepairSpeedDetails,
     calculateSailorWeightKg,
     calculateShipSailorWeightKg,
+    GLOBAL_ACCURACY_ABILITY_CAP,
     SHIP_BASE_REPAIR_SPEED,
-} from "./sailor-performance/index.js?v=20261109-v2";
+} from "./sailor-performance/index.js?v=20261215-v2";
 
 (() => {
     "use strict";
@@ -141,7 +142,7 @@ import {
             classChangeBulkHelp: "입력한 하나의 레벨을 수병 다음인 2단계부터 모두 적용합니다. 각 단계의 전직 요구 레벨보다 낮게 적용되지 않으며, 한국 서버의 2단계는 Lv.25가 상한입니다.",
             classChangeBulkInvalid: (minimum, maximum) => `전직 레벨은 ${minimum}~${maximum} 사이의 정수로 입력하세요.`, classChangeBulkApplied: (level) => `Lv.${level}을 2단계 이후 실제 전직 레벨에 일괄 적용했습니다.`, classChangeBulkCleared: "일괄 입력을 비워 기본 전직 가능 레벨을 적용했습니다.", classChangeBulkKoreaCap: (level) => `Lv.${level}을 일괄 적용하고 한국 서버 2단계만 Lv.25로 조정했습니다.`,
             step: "단계", className: "병종", required: "전직 가능 Lv.", actual: "실제 전직 Lv.", crewGrowth: "수병수 성장",
-            resultTitle: "수병 계산 결과", ability: "어빌리티", currentGrowth: "성장", currentAbility: "누적", seamanAdjAbility: "표시", resultAbilityHelp: "누적 어빌리티를 직접 수정할 수 있으며, 수정한 값은 성능 계산에 반영됩니다.", fixedResultAbilityHelp: "수병 프리셋에 누적값이 지정된 어빌리티만 직접 수정할 수 없습니다.", veteranTitle: "사관수", veteranRate: "사관 비율", veteranCount: "사관수", performanceInputTitle: "수병 성능 설정", performancePersonnelTitle: "사관 숙련병 신병 조건", performanceSeamanAdjAbilityTitle: "갑판병 보정 적용 어빌", performanceGunTitle: "시뮬레이트 적용 함포", performanceGun: "함포", performanceGunClass: "필요병종", performanceGunLevel: "필요레벨", performanceGunCaliber: "구경", performanceGunBarrels: "연장", performanceGunElevation: "최대양각", performanceGunReload: "함포 연사속도", performanceSimulationTitle: "수병 성능 시뮬레이션", performanceItem: "성능 항목", performanceCase: "조건", performanceVeteran: "사관", performanceExpert: "숙련병", performanceRookie: "신병", performanceSeamanAdjustmentPercent: "갑판병 보정률", performanceCrewCount: "현재 / 총 수병수", performanceCrewRate: "수병 비율", performanceReady: "누적 어빌리티와 성능 설정이 바뀌면 자동으로 계산됩니다.", performanceCalculating: "계산 중…", performanceComplete: "시뮬레이션이 완료되었습니다.", performanceFailed: (message) => `성능 계산 실패: ${message}`, performanceRepair: "수리속도 [/s]", performanceStructural: "구조방어", performanceSonarCapProgress: "음탐 캡 진행도", performanceSonarSailorRange: "음탐 수병범위", performanceAppliedSeamanAdjustment: "연사 적용 갑판병 보정률", performanceReloadEfficiency: "수병 연사효율 구간", performanceReloadCapProgress: "연사 어빌캡 도달율", performanceAbilityCapReached: "연사캡 도달", performanceAverageReload: "선택 함포 평균 연사시간 [s]", performanceRequiredSeamanAdjustment: "다음 연사구간 필요 갑판 보정", performanceAverageReloadWithSeamanAdjustment: "필요 갑판 보정 적용 평균 연사시간 [s]", appliedSailorPreset: "수병 프리셋", appliedBoost: "적용 강화", notApplied: "미적용", noChange: "변화 없음",
+            resultTitle: "수병 계산 결과", ability: "어빌리티", currentGrowth: "성장", currentAbility: "누적", seamanAdjAbility: "표시", resultAbilityHelp: "누적 어빌리티를 직접 수정할 수 있으며, 수정한 값은 성능 계산에 반영됩니다.", fixedResultAbilityHelp: "수병 프리셋에 누적값이 지정된 어빌리티만 직접 수정할 수 없습니다.", veteranTitle: "사관수", veteranRate: "사관 비율", veteranCount: "사관수", performanceInputTitle: "수병 성능 설정", performancePersonnelTitle: "사관 숙련병 신병 조건", performanceSeamanAdjAbilityTitle: "갑판병 보정 적용 어빌", performanceGunTitle: "시뮬레이트 적용 함포", performanceGun: "함포", performanceGunClass: "필요병종", performanceGunLevel: "필요레벨", performanceGunCaliber: "구경", performanceGunBarrels: "연장", performanceGunElevation: "최대양각", performanceGunReload: "함포 연사속도", performanceSimulationTitle: "수병 성능 시뮬레이션", performanceItem: "성능 항목", performanceCase: "조건", performanceVeteran: "사관", performanceExpert: "숙련병", performanceRookie: "신병", performanceSeamanAdjustmentPercent: "갑판병 보정률", performanceCrewCount: "현재 / 총 수병수", performanceCrewRate: "수병 비율", performanceReady: "누적 어빌리티와 성능 설정이 바뀌면 자동으로 계산됩니다.", performanceCalculating: "계산 중…", performanceComplete: "시뮬레이션이 완료되었습니다.", performanceFailed: (message) => `성능 계산 실패: ${message}`, performanceRepair: "수리속도 [/s]", performanceStructural: "구조방어", performanceSonarCapProgress: "음탐 캡 진행도", performanceSonarSailorRange: "음탐 수병범위", performanceAppliedSeamanAdjustment: "연사 적용 갑판병 보정률", performanceReloadEfficiency: "수병 연사효율 구간", performanceAccuracyCapProgress: "명중 어빌캡 도달률", performanceReloadCapProgress: "연사 어빌캡 도달율", performanceAbilityCapReached: "연사캡 도달", performanceAverageReload: "선택 함포 평균 연사시간 [s]", performanceRequiredSeamanAdjustment: "다음 연사구간 필요 갑판 보정", performanceAverageReloadWithSeamanAdjustment: "필요 갑판 보정 적용 평균 연사시간 [s]", appliedSailorPreset: "수병 프리셋", appliedBoost: "적용 강화", notApplied: "미적용", noChange: "변화 없음",
             performanceSeamanSeats: (labels, mode) => labels.length > 0
                 ? labels.join(" + ")
                 : mode === "ship"
@@ -186,7 +187,7 @@ import {
             classChangeBulkHelp: "Applies one level to every stage after Sailor. No stage is set below its required class change level.",
             classChangeBulkInvalid: (minimum, maximum) => `Enter a whole-number class change level from ${minimum} to ${maximum}.`, classChangeBulkApplied: (level) => `Applied Lv.${level} to every actual class change level after Sailor.`, classChangeBulkCleared: "Cleared bulk input and restored the required class change levels.", classChangeBulkKoreaCap: (level) => `Applied Lv.${level} in bulk and adjusted Korea-server stage 2 to Lv.25.`,
             step: "Stage", className: "Class", required: "Required Lv.", actual: "Actual Lv.", crewGrowth: "Crew growth",
-            resultTitle: "Sailor calculation results", ability: "Ability", currentGrowth: "Growth", currentAbility: "Ability", seamanAdjAbility: "Display", resultAbilityHelp: "You can edit accumulated abilities directly. The edited values will be used for the performance calculation.", fixedResultAbilityHelp: "Only abilities with accumulated values supplied by the sailor preset cannot be edited.", veteranTitle: "Veterans", veteranRate: "Veteran rate", veteranCount: "Veterans", performanceInputTitle: "Sailor performance settings", performancePersonnelTitle: "Veteran, expert, and rookie conditions", performanceSeamanAdjAbilityTitle: "Abilities affected by seaman adjustment", performanceGunTitle: "Gun applied to simulation", performanceGun: "Gun", performanceGunClass: "Required class", performanceGunLevel: "Required level", performanceGunCaliber: "Caliber", performanceGunBarrels: "Mount", performanceGunElevation: "Maximum elevation", performanceGunReload: "Gun reload time", performanceSimulationTitle: "Sailor performance simulation", performanceItem: "Performance", performanceCase: "Case", performanceVeteran: "Veterans", performanceExpert: "Experts", performanceRookie: "Rookies", performanceSeamanAdjustmentPercent: "Seaman adjustment rate", performanceCrewCount: "Current / total crew", performanceCrewRate: "Crew rate", performanceReady: "Performance is recalculated automatically when abilities or settings change.", performanceCalculating: "Calculating…", performanceComplete: "Simulation complete.", performanceFailed: (message) => `Performance calculation failed: ${message}`, performanceRepair: "Repair speed [/s]", performanceStructural: "Structural defense", performanceSonarCapProgress: "Sonar cap progress", performanceSonarSailorRange: "Sonar range", performanceAppliedSeamanAdjustment: "Seaman adjustment applied to reload", performanceReloadEfficiency: "Sailor reload efficiency tier", performanceReloadCapProgress: "Reload ability cap progress", performanceAbilityCapReached: "Reload cap reached", performanceAverageReload: "Selected gun average reload time [s]", performanceRequiredSeamanAdjustment: "Seaman adjustment needed for next reload tier", performanceAverageReloadWithSeamanAdjustment: "Average reload with required adjustment [s]", appliedSailorPreset: "Sailor preset", appliedBoost: "Applied enhancement", notApplied: "not applied", noChange: "No change",
+            resultTitle: "Sailor calculation results", ability: "Ability", currentGrowth: "Growth", currentAbility: "Ability", seamanAdjAbility: "Display", resultAbilityHelp: "You can edit accumulated abilities directly. The edited values will be used for the performance calculation.", fixedResultAbilityHelp: "Only abilities with accumulated values supplied by the sailor preset cannot be edited.", veteranTitle: "Veterans", veteranRate: "Veteran rate", veteranCount: "Veterans", performanceInputTitle: "Sailor performance settings", performancePersonnelTitle: "Veteran, expert, and rookie conditions", performanceSeamanAdjAbilityTitle: "Abilities affected by seaman adjustment", performanceGunTitle: "Gun applied to simulation", performanceGun: "Gun", performanceGunClass: "Required class", performanceGunLevel: "Required level", performanceGunCaliber: "Caliber", performanceGunBarrels: "Mount", performanceGunElevation: "Maximum elevation", performanceGunReload: "Gun reload time", performanceSimulationTitle: "Sailor performance simulation", performanceItem: "Performance", performanceCase: "Case", performanceVeteran: "Veterans", performanceExpert: "Experts", performanceRookie: "Rookies", performanceSeamanAdjustmentPercent: "Seaman adjustment rate", performanceCrewCount: "Current / total crew", performanceCrewRate: "Crew rate", performanceReady: "Performance is recalculated automatically when abilities or settings change.", performanceCalculating: "Calculating…", performanceComplete: "Simulation complete.", performanceFailed: (message) => `Performance calculation failed: ${message}`, performanceRepair: "Repair speed [/s]", performanceStructural: "Structural defense", performanceSonarCapProgress: "Sonar cap progress", performanceSonarSailorRange: "Sonar range", performanceAppliedSeamanAdjustment: "Seaman adjustment applied to reload", performanceReloadEfficiency: "Sailor reload efficiency tier", performanceAccuracyCapProgress: "Accuracy ability cap progress", performanceReloadCapProgress: "Reload ability cap progress", performanceAbilityCapReached: "Reload cap reached", performanceAverageReload: "Selected gun average reload time [s]", performanceRequiredSeamanAdjustment: "Seaman adjustment needed for next reload tier", performanceAverageReloadWithSeamanAdjustment: "Average reload with required adjustment [s]", appliedSailorPreset: "Sailor preset", appliedBoost: "Applied enhancement", notApplied: "not applied", noChange: "No change",
             performanceSeamanSeats: (labels, mode) => labels.length > 0
                 ? labels.join(" + ")
                 : mode === "ship"
@@ -1603,6 +1604,12 @@ import {
             && results.some((result) => Number(result.performance?.engineOverheatRateMultipleSailorsPercent) >= 70));
         section.hidden = false;
     }
+    function accuracyCapTitle() {
+        const cap = GLOBAL_ACCURACY_ABILITY_CAP.toLocaleString(language());
+        return language() === "ko"
+            ? `125레벨, FCS + 함포 명중 합계 80 기준 · 보정 후 ${cap}`
+            : `Level 125, combined FCS and gun accuracy 80 · ${cap} after adjustments`;
+    }
     function appendCapLabel(cell) {
         const capLabel = document.createElement("small");
         capLabel.className = "d-block fw-normal text-muted";
@@ -1723,7 +1730,8 @@ import {
                 appendCapLabel(cell);
             };
             const hasSelectedPerformanceGun = Boolean(latestPerformanceContext.gun);
-            const reloadRows = latestPerformanceContext.isGunnerPath ? [
+            const gunnerRows = latestPerformanceContext.isGunnerPath ? [
+                [t().performanceAccuracyCapProgress, "gunAccuracyAbilityCapProgressPercent", (value) => `${Number(value).toFixed(1)}%`],
                 [t().performanceReloadEfficiency, "gunReloadEfficiencyChangePercent", (value) => `${value}%`],
                 [t().performanceReloadCapProgress, "gunReloadAbilityCapProgressPercent", (value) => `${Number(value).toFixed(1)}%`],
                 ...(hasSelectedPerformanceGun ? [
@@ -1749,7 +1757,7 @@ import {
                     ? [[t().performanceAppliedSeamanAdjustment, "appliedSeamanAdjustmentPercent", (value) => `${value}%`]]
                     : []),
                 [t().performanceGuidelineLength, "guidelineLength", (value) => String(value)],
-                ...reloadRows,
+                ...gunnerRows,
             ].filter(([, valueKey]) => Object.hasOwn(performanceResult.results[0]?.performance || {}, valueKey));
             const performanceAbilityKeys = {
                 repairSpeedPerSecond: "repair",
@@ -1758,6 +1766,7 @@ import {
                 engineOverheatTimeOneSailorSeconds: "engine",
                 appliedSeamanAdjustmentPercent: "reload",
                 guidelineLength: "potential",
+                gunAccuracyAbilityCapProgressPercent: "accuracy",
                 gunReloadEfficiencyChangePercent: "reload",
             };
             const displayedWeightAbilities = new Set();
@@ -1782,6 +1791,7 @@ import {
                 const heading = document.createElement("th");
                 heading.scope = "row";
                 heading.textContent = label;
+                if (abilityKey === "accuracy") heading.title = accuracyCapTitle();
                 row.append(heading);
                 performanceResult.results.forEach((result) => {
                     const cell = document.createElement("td");
@@ -1794,6 +1804,7 @@ import {
                         // 글로벌 연사캡 상태와 도달률 화면 표시가 충돌하지 않게 한다.
                         cell.textContent = "100.0%";
                     } else cell.textContent = formatValue(result.performance[valueKey]);
+                    if (abilityKey === "accuracy" && result.performance[valueKey] >= 100) appendCapLabel(cell);
                     if (valueKey === "gunReloadEfficiencyChangePercent"
                         && isGlobalReloadCap(result)) {
                         appendReloadCapLabel(cell);
@@ -2852,24 +2863,25 @@ import {
         const maximumExperts = crewCount - veterans;
         const condition = { ...previousCondition, experts: Math.min(experts, maximumExperts) };
         condition.rookies = Math.min(rookies, maximumExperts - condition.experts);
-        const reachesCap = (expertCount) => {
+        const reachesBothCaps = (expertCount) => {
             const candidate = { ...condition, experts: expertCount, rookies: 0 };
             const result = calculateShipLayerPerformance(layer, null, null, null, candidate);
-            return result?.performance.gunReloadAbilityCapProgressPercent === 100;
+            return result?.performance.gunReloadAbilityCapProgressPercent === 100
+                && result.performance.gunAccuracyAbilityCapProgressPercent === 100;
         };
-        let canReachCap;
+        let canReachBothCaps;
         try {
-            canReachCap = reachesCap(maximumExperts);
+            canReachBothCaps = reachesBothCaps(maximumExperts);
         } catch (error) {
             console.error("Could not calculate minimum reload crew", error);
             return;
         }
-        if (canReachCap) {
+        if (canReachBothCaps) {
             let lower = 0;
             let upper = maximumExperts;
             while (lower < upper) {
                 const middle = Math.floor((lower + upper) / 2);
-                if (reachesCap(middle)) upper = middle;
+                if (reachesBothCaps(middle)) upper = middle;
                 else lower = middle + 1;
             }
             condition.experts = lower;
@@ -3315,19 +3327,22 @@ import {
                         appendResultDetail(cell, layerPerformance?.repairSpeedPerSecond, { suffix: "/s" });
                     } else if (key === "engine") {
                         appendResultDetail(cell, layerPerformance?.engineOverheatTimeOneSailorSeconds, { suffix: "s" });
-                    } else if (key === "reload") {
+                    } else if (key === "accuracy" || key === "reload") {
                         if (server.value === "global") {
-                            const capProgress = layerPerformance?.gunReloadAbilityCapProgressPercent;
+                            const capProgress = key === "accuracy"
+                                ? layerPerformance?.gunAccuracyAbilityCapProgressPercent
+                                : layerPerformance?.gunReloadAbilityCapProgressPercent;
+                            if (key === "accuracy" && Number.isFinite(capProgress)) cell.title = accuracyCapTitle();
                             appendResultDetail(cell, capProgress, {
                                 prefix: Number(capProgress) >= 100 ? "Maxed " : "",
                                 suffix: "%",
                             });
-                        } else {
+                        } else if (key === "reload") {
                             appendResultDetail(cell, layerPerformance?.gunReloadEfficiencyChangePercent, {
                                 suffix: "%",
                             });
                         }
-                        appendResultDetail(cell, layerPerformance?.averageGunReloadSeconds, {
+                        if (key === "reload") appendResultDetail(cell, layerPerformance?.averageGunReloadSeconds, {
                             prefix: language() === "ko" ? "평균 " : "Average ", suffix: "s",
                         });
                     }
