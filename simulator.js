@@ -2442,6 +2442,7 @@ import {
                 : null,
         };
         if (simulatorMode === "ship") {
+            updateRosterDiets();
             renderShipLayerTabs();
             renderShipPerformance();
         }
@@ -2840,67 +2841,112 @@ import {
         const originalActiveLayer = activeShipLayer;
         shipLayers.forEach((layer, index) => {
             activateLayerForRosterEdit(index);
+            if (layer.role !== "gunner" || !isGunnerShipPreset(preset.value)) return;
             const conditionIndex = performanceSelectedConditionIndex;
-            const previousCondition = performanceCompositions[conditionIndex];
+            const previousCrewCount = performanceCrewCount;
+            const previousCondition = layer.dietOriginal ?? performanceCompositions[conditionIndex];
             const group = globalShipPresetGroupForType(sailorType.value);
-            if (group && isGunnerShipPreset(preset.value)) {
+            layer.diet = mode === "reload";
+            if (group) {
                 sailorType.value = sailorTypeForShipPreset(group, preset.value, layer, mode);
                 applyGlobalShipClassChangeMode(preset.value, mode, layer);
                 sailorType.dispatchEvent(new Event("change", { bubbles: true }));
             }
-            if (mode === "reload" && layer.role === "gunner" && layer.roleIndex <= 4 && previousCondition) {
-                applyMinimumReloadCrew(layer, conditionIndex, previousCondition);
+            // A class change can reset the selected condition and its veteran count.
+            if (previousCondition && previousCrewCount !== performanceCrewCount && performanceCrewCount > 0) {
+                const veterans = Math.min(previousCondition.veterans, maximumPerformanceVeterans(performanceCrewCount));
+                const rookies = Math.min(previousCondition.rookies, performanceCrewCount - veterans);
+                const experts = performanceCurrentCrew(previousCondition) === previousCrewCount
+                    ? performanceCrewCount - veterans - rookies
+                    : Math.min(previousCondition.experts, performanceCrewCount - veterans - rookies);
+                delete layer.dietOriginal;
+                performanceSelectedConditionIndex = conditionIndex;
+                performanceCompositions[conditionIndex] = {
+                    veterans, experts, rookies, seamanAdjustmentPercent: previousCondition.seamanAdjustmentPercent,
+                };
+                renderPerformanceInputs(performanceCrewCount);
             }
+            refreshActiveLayerSummary();
+            calculatePerformance();
         });
         activateLayerForRosterEdit(originalActiveLayer);
         renderShipLayerTabs();
     }
-    function applyMinimumReloadCrew(layer, conditionIndex, previousCondition) {
-        const crewCount = latestPerformanceContext?.crewCount;
-        const { veterans, experts, rookies } = previousCondition;
-        if (!Number.isInteger(crewCount) || crewCount < 1 || veterans > maximumPerformanceVeterans(crewCount)) return;
-
-        const maximumExperts = crewCount - veterans;
-        const condition = { ...previousCondition, experts: Math.min(experts, maximumExperts) };
-        condition.rookies = Math.min(rookies, maximumExperts - condition.experts);
-        const reachesBothCaps = (expertCount) => {
-            const candidate = { ...condition, experts: expertCount, rookies: 0 };
-            const result = calculateShipLayerPerformance(layer, null, null, null, candidate);
-            return result?.performance.gunReloadAbilityCapProgressPercent === 100
-                && result.performance.gunAccuracyAbilityCapProgressPercent === 100;
+    function minimumCappedExperts(layer, condition, maximumExperts, kind) {
+        const reachesCap = (experts) => {
+            const candidate = { ...condition, experts, rookies: 0 };
+            const performance = calculateShipLayerPerformance(layer, null, null, null, candidate)?.performance;
+            return kind === "sonar"
+                ? performance?.sonarAbilityCapProgressPercent === 100
+                : performance?.gunReloadAbilityCapProgressPercent === 100
+                    && performance.gunAccuracyAbilityCapProgressPercent === 100;
         };
-        let canReachBothCaps;
         try {
-            canReachBothCaps = reachesBothCaps(maximumExperts);
-        } catch (error) {
-            console.error("Could not calculate minimum reload crew", error);
-            return;
-        }
-        if (canReachBothCaps) {
+            if (!reachesCap(maximumExperts)) return null;
             let lower = 0;
             let upper = maximumExperts;
             while (lower < upper) {
                 const middle = Math.floor((lower + upper) / 2);
-                if (reachesBothCaps(middle)) upper = middle;
+                if (reachesCap(middle)) upper = middle;
                 else lower = middle + 1;
             }
-            condition.experts = lower;
-            condition.rookies = 0;
+            return lower;
+        } catch (error) {
+            console.error("Could not calculate minimum crew", error);
+            return null;
         }
-
-        const currentCondition = performanceCompositions[conditionIndex];
-        if (conditionIndex === performanceSelectedConditionIndex
-            && currentCondition?.veterans === condition.veterans
-            && currentCondition.experts === condition.experts
-            && currentCondition.rookies === condition.rookies) return;
-
-        performanceSelectedConditionIndex = conditionIndex;
-        performanceCompositions[conditionIndex] = condition;
-        performanceDetailedHeaders[conditionIndex] = true;
-        renderPerformanceInputs(crewCount);
-        refreshActiveLayerSummary();
-        calculatePerformance();
-        layer.state = captureShipLayerState();
+    }
+    function isRosterSonarClass(className) {
+        return server.value === "korea"
+            ? /^음파 탐지(?:병|장|관)$/.test(className)
+            : /^(?:2nd|1st|Chief) Sonarman$/i.test(className);
+    }
+    function rosterDietKind(layer, index) {
+        const context = layer.summary?.performanceContext;
+        if (!context || layer.role === "captain") return null;
+        const path = shipLayerFieldValue(layer, index, "sailor-preset");
+        if (path === "" || isSeamanSailorPath(path)) return null;
+        if (isRosterSonarClass(context.sailorClass)) return "sonar";
+        return server.value === "global" && layer.role === "gunner" && !isTorpedoSailorClass(context.sailorClass)
+            ? "gunner" : null;
+    }
+    function updateRosterDiets() {
+        shipLayers.forEach((layer, index) => {
+            if (!layer.diet && !layer.dietOriginal) return;
+            const active = index === activeShipLayer;
+            const conditions = active ? performanceCompositions : layer.state?.performanceCompositions;
+            const selected = active ? performanceSelectedConditionIndex : layer.state?.performanceSelectedConditionIndex;
+            const condition = conditions?.[selected];
+            if (!condition || !layer.summary?.performanceContext) return;
+            const kind = rosterDietKind(layer, index);
+            if (!kind) layer.diet = false;
+            const saved = layer.dietOriginal;
+            const before = [condition.experts, condition.rookies];
+            if (saved) {
+                const previous = conditions[saved.index];
+                if (previous && previous.veterans === saved.veterans && previous.experts === saved.applied
+                    && previous.rookies === 0 && saved.total === layer.summary.totalCrew) {
+                    previous.experts = saved.experts;
+                    previous.rookies = saved.rookies;
+                }
+                delete layer.dietOriginal;
+            }
+            if (layer.diet) {
+                const minimum = minimumCappedExperts(layer, condition, condition.experts, kind);
+                if (minimum !== null) {
+                    layer.dietOriginal = { ...condition, index: selected, total: layer.summary.totalCrew, applied: minimum };
+                    condition.experts = minimum;
+                    condition.rookies = 0;
+                }
+            }
+            layer.summary.performanceCondition = structuredClone(condition);
+            if (active && (before[0] !== condition.experts || before[1] !== condition.rookies
+                || (saved && saved.index !== selected))) {
+                if (saved && saved.index !== selected) syncPersonnelInputs(saved.index);
+                syncPersonnelInputs(selected);
+                calculatePerformance();
+            }
+        });
     }
     function applyShipSailorPresetToRoster(group) {
         if (simulatorMode !== "ship" || !selectedShip()) return;
@@ -2977,16 +3023,12 @@ import {
             }
         });
         if (activeCompositionChanged) {
-            const composition = performanceCompositions[performanceSelectedConditionIndex];
-            for (const field of ["veterans", "experts", "rookies"]) {
-                const personnelInput = el(`#performance-input-body [data-index="${performanceSelectedConditionIndex}"][data-field="${field}"]`);
-                if (personnelInput) personnelInput.value = String(composition[field]);
-            }
-            updatePerformanceCrewDisplay(performanceSelectedConditionIndex);
+            syncPersonnelInputs(performanceSelectedConditionIndex);
             calculatePerformance();
             refreshActiveLayerSummary();
             shipLayers[activeShipLayer].state = captureShipLayerState();
         } else {
+            updateRosterDiets();
             renderShipLayerTabs();
             renderShipPerformance();
         }
@@ -3009,6 +3051,12 @@ import {
         if (!["veterans", "experts", "rookies"].includes(field)) return false;
         const composition = performanceCompositions[index];
         if (!composition || !Number.isFinite(performanceCrewCount)) return false;
+        const layer = shipLayers[activeShipLayer];
+        if (simulatorMode === "ship" && layer?.dietOriginal?.index === index) {
+            composition.experts = layer.dietOriginal.experts;
+            composition.rookies = layer.dietOriginal.rookies;
+            delete layer.dietOriginal;
+        }
         const previousComposition = structuredClone(composition);
         const inputValue = Math.max(0, Math.floor(Number(value) || 0));
         if (field === "experts" || field === "rookies") performanceDetailedHeaders[index] = true;
@@ -3016,12 +3064,16 @@ import {
             ? Math.min(inputValue, maximumPerformanceVeterans(performanceCrewCount))
             : inputValue;
         fitPerformanceComposition(composition, field, previousComposition);
+        syncPersonnelInputs(index);
+        return true;
+    }
+    function syncPersonnelInputs(index) {
+        const composition = performanceCompositions[index];
         for (const field of ["veterans", "experts", "rookies"]) {
             const input = el(`#performance-input-body [data-index="${index}"][data-field="${field}"]`);
             if (input) input.value = String(composition[field]);
         }
         updatePerformanceCrewDisplay(index);
-        return true;
     }
     function disableCaptainAutoAdjustment(layer) {
         if (simulatorMode !== "ship" || layer?.role !== "captain") return;
@@ -3092,7 +3144,7 @@ import {
             const rosterHeadings = [
                 t().rosterSeat, t().rosterClass, t().rosterLevel, t().rosterSailor, t().rosterBoost,
                 t().rosterClassChange, t().rosterVeteran, t().rosterExpert, t().rosterRookie,
-                t().rosterTotalCrew, ...rosterAbilityColumns.map(([, label]) => label),
+                "Diet", t().rosterTotalCrew, ...rosterAbilityColumns.map(([, label]) => label),
             ];
             rosterHeadings.forEach((heading, headingIndex) => {
                 const cell = document.createElement("th");
@@ -3214,6 +3266,28 @@ import {
                 });
                 classChangeCell.append(classChangeInput);
 
+                const dietCell = document.createElement("td");
+                const diet = document.createElement("input");
+                const kind = rosterDietKind(layer, index);
+                diet.type = "checkbox";
+                diet.className = "form-check-input mt-0";
+                diet.checked = Boolean(layer.diet);
+                diet.disabled = !kind || !layerComposition;
+                diet.setAttribute("aria-label", shipLayerLabel(layer, index) + " Diet");
+                const ko = language() === "ko";
+                diet.title = !kind ? (ko ? "적용 가능한 어빌캡 없음" : "No applicable ability cap")
+                    : kind === "sonar" ? (ko ? "음탐 100%" : "Sonar 100%")
+                    : (ko ? "명중 100% + 연사 100%" : "Accuracy 100% + Reload 100%");
+                if (layer.diet && !layer.dietOriginal) {
+                    diet.title += ko ? " - 캡 미달, 현재 인원 유지" : " - Cap unreachable, crew unchanged";
+                }
+                diet.addEventListener("change", () => {
+                    layer.diet = diet.checked;
+                    updateRosterDiets();
+                    renderShipLayerTabs();
+                    renderShipPerformance();
+                });
+                dietCell.append(diet);
                 const personnelCells = [
                     ["veterans", t().rosterVeteran],
                     ["experts", t().rosterExpert],
@@ -3265,10 +3339,10 @@ import {
                 } catch (error) {
                     console.error("Could not calculate sailor roster performance", error);
                 }
-                const totalCrewCell = resultCell(summary.totalCrew);
+                const currentCrew = layerComposition ? performanceCurrentCrew(layerComposition) : null;
+                const totalCrewCell = resultCell(currentCrew);
                 const totalCrew = Number(summary.totalCrew);
-                if (layerComposition && Number.isFinite(totalCrew) && totalCrew > 0) {
-                    const currentCrew = performanceCurrentCrew(layerComposition);
+                if (currentCrew !== null && Number.isFinite(totalCrew) && totalCrew > 0) {
                     const crewRate = Number((currentCrew / totalCrew * 100).toFixed(1));
                     appendResultDetail(totalCrewCell, crewRate, { suffix: "%" });
                 }
@@ -3310,9 +3384,7 @@ import {
                                     ...summary.performanceCondition,
                                     seamanAdjustmentPercent: rosterSeamanAdjustment.rateByAbility[key],
                                 },
-                                isSonarPotential: key === "potential" && (server.value === "korea"
-                                    ? /^음파 탐지(?:병|장|관)$/.test(context.sailorClass)
-                                    : /^(?:2nd|1st|Chief) Sonarman$/i.test(context.sailorClass)),
+                                isSonarPotential: key === "potential" && isRosterSonarClass(context.sailorClass),
                             }).seamanAdjAbility)
                             : null;
                     } else if (ability !== null && ability !== undefined) {
@@ -3351,7 +3423,7 @@ import {
 
                 row.append(
                     classCell, levelCell, sailorCell, boostCell, classChangeCell,
-                    ...personnelCells, totalCrewCell, ...abilityCells,
+                    ...personnelCells, dietCell, totalCrewCell, ...abilityCells,
                 );
                 body.append(row);
             });
@@ -4439,10 +4511,12 @@ import {
         const supportSlots = Math.max(0, Math.floor(Number(ship.SupportSailorSlot) || 0));
         for (let index = 1; index <= gunnerSlots; index += 1) seats.push({ role: "gunner", roleIndex: index });
         for (let index = 1; index <= supportSlots; index += 1) seats.push({ role: "support", roleIndex: index });
-        shipLayers = seats.map((seat, index) => ({
-            ...seat,
-            state: defaultShipLayerState(previousLayers[index]?.state || currentState, seat, ship),
-        }));
+        shipLayers = seats.map((seat, index) => {
+            const state = defaultShipLayerState(previousLayers[index]?.state || currentState, seat, ship);
+            const diet = server.value === "global" && globalShipSpecialtyMode === "reload"
+                && seat.role === "gunner" && isGunnerShipPreset(state.fields["sailor-preset"]);
+            return { ...seat, state, diet };
+        });
         layerSets.ship = shipLayers;
         activeShipLayer = Math.min(activeShipLayer, shipLayers.length - 1);
         renderShipLayerTabs();
