@@ -1,5 +1,5 @@
 import { escapeHtml as esc, legend, tr, modePlayer, recentReason,
-    number as n, searchHref, tierBadge, tierFor } from "./players_statistics_core.js?v=20261030-2";
+    number as n, searchHref, tierBadge, tierFor } from "./players_statistics_core.js?v=20261220-1";
 let data, rated = [], allRated = [], selected = null, charts = [];
 
 function rawStatistic(metric, player) {

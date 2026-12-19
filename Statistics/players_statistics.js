@@ -1,7 +1,7 @@
 import { buildSearchIndex, colorScale, escapeHtml as esc, initializeShell, loadStatistics,
     normalize, number as n, searchEntries, searchHref, tierBadge, tierFor, tr, setLanguage, translatePage,
-    getRatingMode, setRatingMode, modePlayer, recentReason } from "./players_statistics_core.js?v=20261030-2";
-import { updateReference } from "./players_statistics_reference.js?v=20261030-2";
+    getRatingMode, setRatingMode, modePlayer, recentReason } from "./players_statistics_core.js?v=20261220-1";
+import { updateReference } from "./players_statistics_reference.js?v=20261220-1";
 
 const input = document.getElementById("player-search");
 const suggestions = document.getElementById("search-suggestions");

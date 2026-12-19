@@ -1,4 +1,4 @@
-export const CATALOG_VERSION = "20261030-1";
+export const CATALOG_VERSION = "20261220-1";
 export const API_URL = `https://navyfield-simulator-api.14desu.workers.dev/catalog/global_player_statistics.json?v=${CATALOG_VERSION}`;
 let pending;
 const preferredLanguage = globalThis.navigator?.languages?.[0] || globalThis.navigator?.language || '';
@@ -112,7 +112,7 @@ export function legend(tiers) {
 }
 
 export async function initializeShell() {
-    const stylesheetUrl = new URL('./players_statistics.css?v=20261030-2', import.meta.url);
+    const stylesheetUrl = new URL('./players_statistics.css?v=20261220-1', import.meta.url);
     let stylesheet = [...document.querySelectorAll('link[rel="stylesheet"]')]
         .find(link => new URL(link.href).pathname === stylesheetUrl.pathname);
     if (!stylesheet) {
@@ -123,7 +123,7 @@ export async function initializeShell() {
     if (stylesheet.href !== stylesheetUrl.href) stylesheet.href = stylesheetUrl.href;
     for (const [id, file] of [["navbar", "navbar.html"], ["sidenavAccordion", "sidebar.html"]]) {
         try {
-            const response = await fetch(`../common/${file}?v=20261030-2`, { cache: 'no-cache' });
+            const response = await fetch(`../common/${file}?v=20261220-1`, { cache: 'no-cache' });
             if (response.ok) document.getElementById(id).innerHTML = await response.text();
         } catch { /* The record page remains usable if shared navigation is unavailable. */ }
     }
