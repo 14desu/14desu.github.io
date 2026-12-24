@@ -84,14 +84,14 @@ function leaderboard(rated) {
     let rank = 0;
     const rows = rated.map((p,i) => {
         if (!i || value(p) !== value(rated[i-1])) rank = i + 1;
-        return { p, rank, key:normalize(p.account)+' '+normalize(p.fleet) };
+        return { p, rank, key:[p.account, p.fleet, p.squadron].map(normalize).join(' ') };
     });
-    const hint = tr('계정 또는 함대 검색','Filter by account or fleet');
+    const hint = tr('계정·함대·전대 검색','Filter by account, fleet or squadron');
     content.innerHTML = `<section class="ps-board">
         <div class="ps-table-toolbar"><input type="search" class="form-control" id="filter" placeholder="${hint}" aria-label="${hint}" value="${esc(query)}">
         <span class="ps-muted">${tr('레이팅 산정 계정만 표시 · 열 제목을 눌러 정렬 · 동점은 공동 순위',
             'Rated accounts only · Select a column to sort · Ties share a rank')}</span></div>
-        <div class="ps-table-wrap"><table class="table ps-table"><thead><tr><th>#</th><th>Account / Fleet</th>
+        <div class="ps-table-wrap"><table class="table ps-table"><thead><tr><th>#</th><th>${tr('계정 / 함대 / 전대', 'Account / Fleet / Squadron')}</th>
         ${Object.entries(metrics).map(([key,label]) => `<th ${key===sort ? `aria-sort="${descending?'descending':'ascending'}"` : ''}>
         <button data-sort="${key}">${label} ${key===sort ? descending?'▼':'▲':'↕'}</button></th>`).join('')}</tr></thead>
         <tbody id="rankings"></tbody></table></div>
@@ -103,7 +103,8 @@ function leaderboard(rated) {
         const start = page*size;
         byId('rankings').innerHTML = matches.slice(start,start+size).map(({p,rank}) =>
             `<tr><td>${n(rank)}</td><td><a href="${searchHref('account',p.account)}"><strong>${esc(p.account)}</strong></a>
-            ${p.fleet ? `<br><a class="ps-muted" href="${searchHref('fleet',p.fleet)}">${esc(p.fleet)}</a>` : ''}</td>
+            ${p.fleet ? `<br><a class="ps-muted" href="${searchHref('fleet',p.fleet)}">${esc(p.fleet)}</a>` : ''}
+            ${p.squadron ? `${p.fleet ? ' · ' : '<br>'}<a class="ps-muted" href="${searchHref('squadron',p.squadron,p.fleet)}">${esc(p.squadron)}</a>` : ''}</td>
             <td>${n(p.rating.xRating,2)}<br>${tierBadge(p.rating.xRating,data.tiers)}</td><td>${n(p.winRate,2)}%</td>
             <td>${n(p.avgSunk,3)}</td><td>${n(p.rating.xWin,2)}</td><td>${n(p.rating.xSunk,2)}</td>
             <td>${n(p.battles)}</td><td>${n(p.majorSunk)}</td></tr>`).join('');
