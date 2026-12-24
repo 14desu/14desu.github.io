@@ -1,36 +1,37 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>서버 통계 / Server Stats · NF Player Statistics</title>
-    <meta name="description" content="NavyFIELD Enterprise 서버 통계 / Server Stats · xRating">
+    <title data-ko="서버 통계 · NF Player Statistics" data-en="Server Stats · NF Player Statistics">Server Stats · NF Player Statistics</title>
+    <meta name="description" content="NavyFIELD Enterprise · Overall and recent server statistics">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6857135903814462" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="../common/styles.css?v=20261018-1">
     <link rel="stylesheet" href="../common/site.css?v=20261101-navbar-v1">
     <link rel="stylesheet" href="../common/calculators.css?v=20261018-1">
     <link rel="stylesheet" href="./players_statistics.css?v=20261220-1">
     <link rel="stylesheet" href="./statistics_views.css?v=20261224-2">
+    <link rel="stylesheet" href="../common/mobile.css?v=20261224-1">
 </head>
 <body data-view="server_stats" class="sb-nav-fixed nf-tool-page nf-player-statistics">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-        <a class="navbar-brand ps-3 brand-bilingual" href="../index.html"><span>네이비필드 수병계산기</span><span class="brand-en">Navyfield Simulator</span></a>
-        <button id="sidebarToggle" class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" type="button" aria-label="메뉴 열기 또는 닫기" data-aria-ko="메뉴 열기 또는 닫기" data-aria-en="Toggle navigation"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+        <a class="navbar-brand ps-3 brand-bilingual" href="../index.html"><span data-ko="네이비필드 수병계산기" data-en="Navyfield Simulator">Navyfield Simulator</span></a>
+        <button id="sidebarToggle" class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" type="button" aria-label="Toggle navigation" data-aria-ko="메뉴 열기 또는 닫기" data-aria-en="Toggle navigation"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
         <ul id="navbar" class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4"></ul>
     </nav>
     <div id="layoutSidenav">
         <div id="layoutSidenav_nav"><nav id="sidenavAccordion" class="sb-sidenav accordion sb-sidenav-light"></nav></div>
         <div id="layoutSidenav_content"><main class="container-fluid px-3 py-3 ps-main">
-            <header class="ps-header"><h2 class="mt-2"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <span data-ko="전적 검색 &amp; 레이팅 / Player Statistics &amp; Rating" data-en="Player Statistics &amp; Rating / 전적 검색 &amp; 레이팅">전적 검색 &amp; 레이팅 / Player Statistics &amp; Rating</span></h2><div class="ps-header-actions"><div class="btn-group btn-group-sm" role="group" aria-label="Language"><button class="btn btn-outline-primary" type="button" data-language="ko" aria-pressed="true">한국어</button><button class="btn btn-outline-primary" type="button" data-language="en" aria-pressed="false">English</button></div></div></header>
+            <header class="ps-header"><h2 class="mt-2"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <span data-ko="전적 검색 &amp; 레이팅 / Player Statistics &amp; Rating" data-en="Player Statistics &amp; Rating">Player Statistics &amp; Rating</span></h2><div class="ps-header-actions"><div class="btn-group btn-group-sm" role="group" aria-label="Language"><button class="btn btn-outline-primary" type="button" data-language="en" aria-pressed="true">English</button><button class="btn btn-outline-primary" type="button" data-language="ko" aria-pressed="false">한국어</button></div></div></header>
             <nav class="nav nav-tabs mb-3 ps-pages" aria-label="Player Statistics">
-                <a class="nav-link" href="global_player_statistics.html" data-ko="전적 검색" data-en="Search">전적 검색</a>
-                <a class="nav-link" href="reference.html" data-ko="레이팅 기준" data-en="Reference">레이팅 기준</a>
-                <a class="nav-link active" aria-current="page" href="server_stats.html" data-ko="서버 통계" data-en="Server Stats">서버 통계</a>
-                <a class="nav-link" href="leaderboard.html" data-ko="순위표" data-en="Leaderboard">순위표</a>
+                <a class="nav-link" href="global_player_statistics.html" data-ko="전적 검색" data-en="Search">Search</a>
+                <a class="nav-link" href="reference.html" data-ko="레이팅 기준" data-en="Reference">Reference</a>
+                <a class="nav-link active" aria-current="page" href="server_stats.html" data-ko="서버 통계" data-en="Server Stats">Server Stats</a>
+                <a class="nav-link" href="leaderboard.html" data-ko="순위표" data-en="Leaderboard">Leaderboard</a>
             </nav>
-            <div class="ps-scope-toolbar"><span data-ko="표·그래프 기준" data-en="Table &amp; chart scope">표·그래프 기준</span><div class="btn-group btn-group-sm" role="group" aria-label="Rating scope"><button class="btn btn-outline-primary active" type="button" data-rating-mode="overall" aria-pressed="true">Overall</button><button class="btn btn-outline-primary" type="button" data-rating-mode="recent" aria-pressed="false">Recent</button></div><span id="rating-scope-status" class="ps-muted" aria-live="polite"></span></div>
+            <div class="ps-scope-toolbar"><span data-ko="표·그래프 기준" data-en="Table &amp; chart scope">Table &amp; chart scope</span><div class="btn-group btn-group-sm" role="group" aria-label="Rating scope"><button class="btn btn-outline-primary active" type="button" data-rating-mode="overall" aria-pressed="true">Overall</button><button class="btn btn-outline-primary" type="button" data-rating-mode="recent" aria-pressed="false">Recent</button></div><span id="rating-scope-status" class="ps-muted" aria-live="polite"></span></div>
             <div id="view-status" role="status" class="ps-muted"></div>
-            <button id="retry" class="btn btn-outline-secondary" hidden data-ko="다시 불러오기" data-en="Retry"></button>
+            <button id="retry" class="btn btn-outline-secondary" hidden data-ko="다시 불러오기" data-en="Retry">Retry</button>
             <div id="view-content"></div>
         </main><footer class="py-4 bg-light mt-auto"><div class="container-fluid px-4 small text-muted">provided by g_dori · Navyfield Player Statistics &amp; Rating</div></footer></div>
     </div>
