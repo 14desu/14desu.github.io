@@ -1,0 +1,26 @@
+.ps-pages .nav-link { white-space:nowrap; padding:.65rem clamp(.45rem,2vw,1.1rem); font-weight:600; font-size:.9rem }
+html { scrollbar-gutter:stable }
+.ps-features .ps-score-value { display:block }
+.ps-features,.ps-distributions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:1rem; margin-bottom:1rem }
+.ps-distributions { grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)) }
+.ps-distributions .ps-panel { margin:0 }
+.ps-bin { display:grid; grid-template-columns:7.5em 1fr 7.8em; gap:.5rem; align-items:center; font-size:.82rem; font-variant-numeric:tabular-nums; margin:.68rem 0 }
+.ps-bin span:last-child { text-align:right }
+.ps-bin div { background:#edf2f7; border-radius:3px }
+.ps-bin i { display:block; height:.75rem; border-radius:3px }
+.ps-board input { max-width:23rem }
+.ps-board th[aria-sort] { background:#dbeeff; color:#075fa6 }
+.ps-board td:nth-child(2),.ps-board th:nth-child(2) { text-align:left }
+.ps-board td:first-child { font-weight:bold; color:#1767a4 }
+.ps-board a { text-decoration:none }
+.ps-board a:hover { text-decoration:underline }
+.ps-board .ps-table-wrap { max-height:65vh; overflow:auto }
+.ps-board thead { position:sticky; top:0; z-index:1 }
+@media(max-width:520px) {
+    .ps-pages { display:grid; grid-template-columns:repeat(4,1fr); text-align:center }
+    .ps-pages .nav-link { font-size:clamp(.7rem,3.35vw,.84rem); padding:.55rem 0 }
+    .ps-bin { font-size:.75rem; gap:.25rem }
+    .ps-features { grid-template-columns:1fr 1fr; gap:.5rem }
+    .ps-features article { padding:.65rem }
+    .ps-features .ps-score-value { font-size:1.13rem; overflow-wrap:anywhere }
+}

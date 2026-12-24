@@ -19,12 +19,16 @@ function scopeDescription(mode = getRatingMode()) {
     return `${scope.label} · ${scope.from ? `${scope.from} → ` : ''}${scope.to} · ${tr(`${scope.minBattles}전 이상`, `${scope.minBattles}+ battles`)}`;
 }
 function updateModeControls() {
+    for (const link of document.querySelectorAll('.ps-pages a')) link.search = getRatingMode() === 'recent' ? '?mode=recent' : '';
     for (const button of document.querySelectorAll('[data-rating-mode]')) {
         const active = button.dataset.ratingMode === getRatingMode();
         button.classList.toggle('active', active);
         button.setAttribute('aria-pressed', String(active));
     }
-    document.getElementById('rating-scope-status').textContent = data ? scopeDescription() : '';
+    if (!data) return;
+    const scope = data.modes[getRatingMode()];
+    const period = scope.from ? `${scope.from} → ${scope.to}` : scope.to;
+    document.getElementById('rating-scope-status').textContent = `${data.server} · ${period} · ${tr(`${scope.minBattles}전 이상 산정`, `Rated from ${scope.minBattles} battles`)} · ${n(scope.ratedAccountCount)}`;
 }
 function refreshReference() {
     updateReference(data, selection?.type === 'account' ? selection.members[0] : null,
