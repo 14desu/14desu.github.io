@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -14,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Navyfield Korea and Global server Sonar cap simulator">
     <meta name="sailor-api-base" content="https://navyfield-simulator-api.14desu.workers.dev">
-    <title>음탐상한 계산기</title>
+    <title>Sonar Cap Simulator</title>
     <link href="common/styles.css?v=20261018-1" rel="stylesheet">
     <link href="common/site.css?v=20261101-navbar-v1" rel="stylesheet">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
@@ -32,8 +32,8 @@
 <body class="sb-nav-fixed nf-tool-page nf-page-sonar-cap-simulator nf-cap-calculator">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W4SDTS7" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-    <a class="navbar-brand ps-3 brand-bilingual" href="https://14desu.github.io/"><span>네이비필드 수병계산기</span><span class="brand-en">Navyfield Simulator</span></a>
-    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="사이드바 열기/닫기"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+    <a class="navbar-brand ps-3 brand-bilingual" href="https://14desu.github.io/"><span data-nf-ko="네이비필드 수병계산기">Navyfield Simulator</span></a>
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="Toggle navigation"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
     <ul id="navbar" class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4"></ul>
 </nav>
 <div id="layoutSidenav">
@@ -41,38 +41,38 @@
     <div id="layoutSidenav_content">
         <main><div class="container-fluid px-3 cap-page">
             <header class="cap-hero">
-                <div><h1><i class="fa-solid fa-satellite-dish"></i> <span data-i18n="pageTitle">음탐상한 계산기</span></h1><p data-i18n="pageDescription">한국·글로벌 서버 음탐병의 현재 레벨과 늦전직 레벨 조합별 음탐 수병범위를 비교합니다.</p></div>
-                <span class="cap-server-badge"><i class="fa-solid fa-earth-asia"></i> <span data-i18n="serverBadge">한국 · 글로벌 서버</span></span>
+                <div><h1><i class="fa-solid fa-satellite-dish"></i> <span data-i18n="pageTitle">Sonar Cap Simulator</span></h1><p data-i18n="pageDescription">Compare sonar sailor range across current-level and delayed-class-change combinations on Korea and Global servers.</p></div>
+                <span class="cap-server-badge"><i class="fa-solid fa-earth-asia"></i> <span data-i18n="serverBadge">English · Global server</span></span>
             </header>
             <section class="card cap-card mb-3">
-                <div class="card-header cap-setup-header"><span data-i18n="setupTitle">수병 설정</span><div id="cap-language-switch" class="btn-group cap-language-switch" role="group" aria-label="표시 언어"><button class="btn btn-outline-light active" type="button" data-language="ko" aria-pressed="true">한국어</button><button class="btn btn-outline-light" type="button" data-language="en" aria-pressed="false">English</button></div></div>
+                <div class="card-header cap-setup-header"><span data-i18n="setupTitle">Sailor setup</span><div id="cap-language-switch" class="btn-group cap-language-switch" role="group" aria-label="Display language"><button class="btn btn-outline-light" type="button" data-language="ko" aria-pressed="false">한국어</button><button class="btn btn-outline-light active" type="button" data-language="en" aria-pressed="true">English</button></div></div>
                 <div class="card-body">
                     <div class="cap-config-grid">
-                        <div class="cap-field"><label for="server" data-i18n="server">서버</label><select id="server" class="form-select"><option value="korea">한국 서버</option><option value="global">Global server</option></select></div>
-                        <div class="cap-field"><label for="nation" data-i18n="nation">국가</label><select id="nation" class="form-select" disabled><option value="">국가 목록을 불러오는 중…</option></select></div>
+                        <div class="cap-field"><label for="server" data-i18n="server">Server</label><select id="server" class="form-select"><option value="korea">Korea server</option><option value="global">Global server</option></select></div>
+                        <div class="cap-field"><label for="nation" data-i18n="nation">Nation</label><select id="nation" class="form-select" disabled><option value="">Loading nations…</option></select></div>
                         <div class="cap-field">
-                            <div class="path-preset-heading"><label for="class-change-preset-toggle" data-i18n="pathPreset">전직 트리 프리셋</label><div class="btn-group path-filter-buttons" role="group" aria-label="전직 트리 필터"><button class="btn btn-outline-secondary" type="button" data-path-filter="all" data-i18n="all" aria-pressed="false">전체</button><button class="btn btn-outline-secondary active" type="button" data-path-filter="final" data-i18n="final" aria-pressed="true">최종</button></div></div>
-                            <select id="class-change-preset" class="visually-hidden" tabindex="-1" aria-hidden="true" disabled><option value="">음탐병 전직 트리를 선택하세요</option></select>
-                            <div class="dropdown"><button id="class-change-preset-toggle" class="form-select preset-custom-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" disabled><span class="preset-custom-placeholder">음탐병 전직 트리를 선택하세요</span></button><div id="class-change-preset-menu" class="dropdown-menu preset-custom-menu"></div></div>
+                            <div class="path-preset-heading"><label for="class-change-preset-toggle" data-i18n="pathPreset">Class change path preset</label><div class="btn-group path-filter-buttons" role="group" aria-label="Class change path filter"><button class="btn btn-outline-secondary" type="button" data-path-filter="all" data-i18n="all" aria-pressed="false">All</button><button class="btn btn-outline-secondary active" type="button" data-path-filter="final" data-i18n="final" aria-pressed="true">Final</button></div></div>
+                            <select id="class-change-preset" class="visually-hidden" tabindex="-1" aria-hidden="true" disabled><option value="">Select a sonar path</option></select>
+                            <div class="dropdown"><button id="class-change-preset-toggle" class="form-select preset-custom-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" disabled><span class="preset-custom-placeholder">Select a sonar path</span></button><div id="class-change-preset-menu" class="dropdown-menu preset-custom-menu"></div></div>
                         </div>
-                        <div class="cap-field"><label for="sailor-type" data-i18n="sailorPreset">수병 프리셋</label><select id="sailor-type" class="form-select"></select></div>
-                        <div class="cap-field"><label for="enhancement" data-i18n="enhancementItem">수병 강화 아이템</label><select id="enhancement" class="form-select"><option value="none">강화 없음</option><option value="all:20" selected>전체 20% 강화</option></select></div>
+                        <div class="cap-field"><label for="sailor-type" data-i18n="sailorPreset">Sailor preset</label><select id="sailor-type" class="form-select"></select></div>
+                        <div class="cap-field"><label for="enhancement" data-i18n="enhancementItem">Sailor enhancement item</label><select id="enhancement" class="form-select"><option value="none">No boost</option><option value="all:20" selected>All abilities +20%</option></select></div>
                     </div>
-                    <div id="status" class="alert alert-secondary cap-status" role="status" aria-live="polite">수병 카탈로그를 불러오는 중…</div>
+                    <div id="status" class="alert alert-secondary cap-status" role="status" aria-live="polite">Loading sailor catalog…</div>
                 </div>
             </section>
             <section id="path-section" class="card cap-card mb-3" hidden>
-                <div class="card-header" data-i18n="appliedPath">적용 전직 트리</div>
-                <div class="card-body"><div class="path-table-wrap"><table class="table table-bordered table-striped table-sm path-table"><thead><tr><th data-i18n="step">단계</th><th data-i18n="className">병종</th><th data-i18n="requiredLevel">전직 가능 Lv.</th><th data-i18n="actualLevel">실제 전직 Lv.</th><th data-i18n="lateApply">늦전직 적용</th><th data-i18n="crewGrowth">수병수 성장</th><th data-i18n="potential">잠재</th><th data-i18n="accuracy">명중</th><th data-i18n="reload">연사</th><th data-i18n="torpedo">어뢰</th><th data-i18n="antiAir">대공</th><th data-i18n="repair">수리</th><th data-i18n="restore">보수</th><th data-i18n="engine">기관</th><th data-i18n="aircraft">함재</th><th data-i18n="fighter">전투</th><th data-i18n="bomber">폭격</th></tr></thead><tbody id="path-table-body"></tbody></table></div><p class="form-text mb-0 mt-2" data-i18n="pathHelp">체크한 병종은 행렬의 늦전직 레벨을 사용합니다. 한국 서버의 수병 다음 첫 전직은 Lv.25를 넘길 수 없습니다.</p></div>
+                <div class="card-header" data-i18n="appliedPath">Applied class change path</div>
+                <div class="card-body"><div class="path-table-wrap"><table class="table table-bordered table-striped table-sm path-table"><thead><tr><th data-i18n="step">Step</th><th data-i18n="className">Class</th><th data-i18n="requiredLevel">Required Lv.</th><th data-i18n="actualLevel">Actual class change Lv.</th><th data-i18n="lateApply">Late apply</th><th data-i18n="crewGrowth">Crew growth</th><th data-i18n="potential">Potential</th><th data-i18n="accuracy">Accuracy</th><th data-i18n="reload">Reload</th><th data-i18n="torpedo">Torpedo</th><th data-i18n="antiAir">Anti-air</th><th data-i18n="repair">Repair</th><th data-i18n="restore">Restore</th><th data-i18n="engine">Engine</th><th data-i18n="aircraft">Aircraft</th><th data-i18n="fighter">Fighter</th><th data-i18n="bomber">Bomber</th></tr></thead><tbody id="path-table-body"></tbody></table></div><p class="form-text mb-0 mt-2" data-i18n="pathHelp">Checked classes use the matrix row's delayed level. Support Sailor is excluded by default. On Korea, the first class change after Sailor cannot be delayed beyond Lv.25, and Attendance/Legendary sailors cannot use delayed class changes.</p></div>
             </section>
             <section id="matrix-section" class="card cap-card mb-3" hidden>
-                <div class="card-header" data-i18n="matrixTitle">음탐 수병범위 및 수리속도 예상</div>
+                <div class="card-header" data-i18n="matrixTitle">Estimated sonar sailor range & repair speed</div>
                 <div class="card-body">
-                    <div id="matrix-summary" class="matrix-summary" aria-live="polite"></div><div id="class-change-flow" class="class-change-flow" aria-label="적용 전직 흐름"></div>
-                    <div class="matrix-controls"><div><div class="veteran-preset-heading"><label for="veteran-count" data-i18n="veterans">사관</label><div id="veteran-presets" class="btn-group path-filter-buttons" role="group" aria-label="사관수 프리셋"></div></div><input id="veteran-count" class="form-control form-control-sm" type="number" inputmode="numeric" min="0" max="9999" step="1" value="180"></div><p class="form-text" data-i18n="veteranHelp">입력한 사관수는 모든 셀에 공통 적용되고, 나머지는 숙련병으로 계산합니다.</p></div>
+                    <div id="matrix-summary" class="matrix-summary" aria-live="polite"></div><div id="class-change-flow" class="class-change-flow" aria-label="Applied class change path"></div>
+                    <div class="matrix-controls"><div><div class="veteran-preset-heading"><label for="veteran-count" data-i18n="veterans">Veterans</label><div id="veteran-presets" class="btn-group path-filter-buttons" role="group" aria-label="Veteran count presets"></div></div><input id="veteran-count" class="form-control form-control-sm" type="number" inputmode="numeric" min="0" max="9999" step="1" value="180"></div><p class="form-text" data-i18n="veteranHelp">The entered Veteran count applies to every cell; all remaining sailors are Experts. The Veteran limit is 45% on Korea and 50% on Global.</p></div>
                     <div class="matrix-wrap"><table class="table table-bordered cap-matrix" aria-describedby="matrix-help"><thead id="matrix-head"></thead><tbody id="matrix-body"></tbody></table></div>
-                    <div id="matrix-help" class="color-legend"><span data-i18n="low">낮음</span><span class="legend-bar" aria-hidden="true"></span><span data-i18n="sonarRange100">음탐 수병범위 100%</span><span>·</span><span data-i18n="unavailableHelp">회색 셀은 해당 조건을 계산할 수 없습니다.</span></div>
-                    <div class="target-matrix-section"><h2 class="target-matrix-title" data-i18n="targetMatrixTitle">음탐 수병범위 100% 최소 사관수 및 수리속도</h2><div class="matrix-wrap"><table class="table table-bordered cap-matrix" aria-describedby="target-matrix-help"><thead id="target-matrix-head"></thead><tbody id="target-matrix-body"></tbody></table></div><p id="target-matrix-help" class="form-text mb-0 mt-2" data-i18n="targetMatrixHelp">서버별 사관 한도 안에서 음탐 수병범위 100%를 달성하는 최소 사관수를 찾습니다.</p></div>
+                    <div id="matrix-help" class="color-legend"><span data-i18n="low">Low</span><span class="legend-bar" aria-hidden="true"></span><span data-i18n="sonarRange100">100% sonar sailor range</span><span>·</span><span data-i18n="unavailableHelp">Gray cells cannot be calculated for the selected conditions.</span></div>
+                    <div class="target-matrix-section"><h2 class="target-matrix-title" data-i18n="targetMatrixTitle">Minimum Veterans for 100% sonar range & repair speed</h2><div class="matrix-wrap"><table class="table table-bordered cap-matrix" aria-describedby="target-matrix-help"><thead id="target-matrix-head"></thead><tbody id="target-matrix-body"></tbody></table></div><p id="target-matrix-help" class="form-text mb-0 mt-2" data-i18n="targetMatrixHelp">Each cell finds the minimum Veterans needed for 100% sonar sailor range within the server limit. All remaining sailors are Experts.</p></div>
                 </div>
             </section>
         </div></main>
@@ -80,7 +80,8 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script src="./common/calculator-language.js?v=20261224-1"></script>
 <script src="./common/scripts.js"></script>
-<script type="module" src="./sonar_cap_simulator.js?v=20261014-v4"></script>
+<script type="module" src="./sonar_cap_simulator.js?v=20261224-lang1"></script>
 </body>
 </html>

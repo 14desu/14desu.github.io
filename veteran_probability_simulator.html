@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 
 <head>
 
@@ -20,7 +20,7 @@
   <meta name="description" content="" />
   <meta name="author" content="" />
   <meta name="keywords" content="Navyfield,Laboratory,네이비필드,계산기,g_dori">
-  <title>네이비필드 사관심사확률 계산기</title>
+  <title data-nf-ko="네이비필드 사관심사확률 계산기">Navyfield Veteran Probability Simulator</title>
   <link href="common/styles.css?v=20261018-1" rel="stylesheet">
     <link href="common/site.css?v=20261101-navbar-v1" rel="stylesheet">
 
@@ -52,9 +52,9 @@
 
   <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
     <!-- Navbar Brand-->
-    <a class="navbar-brand ps-3 brand-bilingual" href="https://14desu.github.io/"><span>네이비필드 수병계산기</span><span class="brand-en">Navyfield Simulator</span></a>
+    <a class="navbar-brand ps-3 brand-bilingual" href="https://14desu.github.io/"><span data-nf-ko="네이비필드 수병계산기">Navyfield Simulator</span></a>
     <!-- Sidebar Toggle-->
-    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="사이드바 열기/닫기"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="Toggle navigation"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
     <!-- Navbar // common/navbar.html에서 로딩 -->
     <ul id="navbar" class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
     </ul>
@@ -68,32 +68,33 @@
     <div id="layoutSidenav_content">
       <main>
         <div class="container-fluid px-3 py-3">
-          <h2 class="mt-2"><i class="fa-solid fa-percent"></i> 사관심사확률 계산기 / Veteran Probability Simulator</h2>
-          <p class="text-muted">사관 수와 계정 유형에 따른 심사 성공 확률을 계산합니다. / Calculate the review success rate by officer count and account type.</p>
+          <h2 class="mt-2"><i class="fa-solid fa-percent"></i> <span data-nf-ko="사관심사확률 계산기">Veteran Probability Simulator</span></h2>
+            <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Display language"><button type="button" class="btn btn-outline-primary" data-calc-language="en">English</button><button type="button" class="btn btn-outline-primary" data-calc-language="ko">한국어</button></div>
+          <p class="text-muted"><span data-nf-ko="사관 수와 계정 유형에 따른 심사 성공 확률을 계산합니다.">Calculate the review success rate by officer count and account type.</span></p>
 
           <section class="card veteran-card mb-3" id="veteran-conversion-calc">
-            <div class="card-header">계산 조건 / Calculation Settings</div>
+            <div class="card-header"><span data-nf-ko="계산 조건">Calculation Settings</span></div>
             <div class="card-body">
               <form class="row g-3" onsubmit="return false;">
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="Veteran_Unit"><span class="veteran-step-number">1.</span>사관수 표시단위 / Officer Display Interval</label>
+                  <label class="form-label fw-bold" for="Veteran_Unit"><span class="veteran-step-number">1.</span><span data-nf-ko="사관수 표시단위">Officer Display Interval</span></label>
                   <select id="Veteran_Unit" class="VETERAN_INPUT form-select">
-                    <option value="TENROW">10배수 / Multiples of 10</option>
-                    <option value="FIVEROW">5배수 / Multiples of 5</option>
-                    <option value="ALLROW">전부 / All</option>
-                    <option value="DIRECTIPROW">직접입력 / Custom Input</option>
+                    <option value="TENROW" data-nf-ko="10배수">Multiples of 10</option>
+                    <option value="FIVEROW" data-nf-ko="5배수">Multiples of 5</option>
+                    <option value="ALLROW" data-nf-ko="전부">All</option>
+                    <option value="DIRECTIPROW" data-nf-ko="직접입력">Custom Input</option>
                   </select>
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="Demical_Place_Input"><span class="veteran-step-number">2.</span>확률표시 소수점이하 자리수 / Probability Decimal Places</label>
+                  <label class="form-label fw-bold" for="Demical_Place_Input"><span class="veteran-step-number">2.</span><span data-nf-ko="확률표시 소수점이하 자리수">Probability Decimal Places</span></label>
                   <input type="number" id="Demical_Place_Input" class="VETERAN_INPUT form-control" step="1" min="0" max="9" value="5">
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="EVENT_FREE_Input"><span class="veteran-step-number">3.</span>무료계정 이벤트배율 / Free Account Event Multiplier</label>
+                  <label class="form-label fw-bold" for="EVENT_FREE_Input"><span class="veteran-step-number">3.</span><span data-nf-ko="무료계정 이벤트배율">Free Account Event Multiplier</span></label>
                   <input type="number" id="EVENT_FREE_Input" class="VETERAN_INPUT form-control" step="0.1" min="0" max="5" value="4.0">
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="EVENT_PAID_Input"><span class="veteran-step-number">4.</span>유료계정 이벤트배율 / Paid Account Event Multiplier</label>
+                  <label class="form-label fw-bold" for="EVENT_PAID_Input"><span class="veteran-step-number">4.</span><span data-nf-ko="유료계정 이벤트배율">Paid Account Event Multiplier</span></label>
                   <input type="number" id="EVENT_PAID_Input" class="VETERAN_INPUT form-control" step="0.1" min="0" max="5" value="4.7">
                 </div>
               </form>
@@ -101,21 +102,20 @@
           </section>
 
           <section class="card veteran-card mb-3">
-            <div class="card-header">계산 결과 / Probability Results</div>
+            <div class="card-header"><span data-nf-ko="계산 결과">Probability Results</span></div>
             <div class="card-body">
               <div class="alert alert-warning py-2" role="note">
-                <i class="fa-solid fa-triangle-exclamation me-2"></i>한국 서버에서는 사관심사 이벤트 기간에 유료계정 확률이 더 높게 적용되지만, 글로벌 서버에서는 동일하게 적용되지 않을 수 있습니다.<br>
-                <span class="ms-4">On the Korea server, paid accounts receive a higher probability during officer review events. The same rate may not apply on the Global server.</span>
+                <i class="fa-solid fa-triangle-exclamation me-2"></i><span data-nf-ko="한국 서버에서는 사관심사 이벤트 기간에 유료계정 확률이 더 높게 적용되지만, 글로벌 서버에서는 동일하게 적용되지 않을 수 있습니다.">On the Korea server, paid accounts receive a higher probability during officer review events. The same rate may not apply on the Global server.</span>
               </div>
               <div class="veteran-table-wrap">
                 <table id="VETERANOUPUTTABLE" class="table table-bordered table-striped table-hover table-sm mb-0">
                       <thead>
                         <tr>
-                          <th>사관수[명]<br>Officers</th>
-                          <th>무료계정[%]<br>Free Account</th>
-                          <th>유료계정[%]<br>Paid Account</th>
-                          <th>무료계정 이벤트[%]<br>Free Event <span id="EventFreeRatio"></span></th>
-                          <th>유료계정 이벤트[%]<br>Paid Event <span id="EventPaidRatio"></span></th>
+                          <th><span data-nf-ko="사관수[명]">Officers (count)</span> </th>
+                          <th><span data-nf-ko="무료계정[%]">Free Account (%)</span> </th>
+                          <th><span data-nf-ko="유료계정[%]">Paid Account (%)</span> </th>
+                          <th><span data-nf-ko="무료계정 이벤트[%]">Free Event (%)</span> <span id="EventFreeRatio"></span></th>
+                          <th><span data-nf-ko="유료계정 이벤트[%]">Paid Event (%)</span> <span id="EventPaidRatio"></span></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -162,12 +162,12 @@
           </section>
 
           <section class="card veteran-card mb-3">
-            <div class="card-header">안내 및 참고자료 / Notes &amp; References</div>
+            <div class="card-header"><span data-nf-ko="안내 및 참고자료">Notes &amp; References</span></div>
             <div class="card-body text-muted">
-              <p class="mb-2"><i class="fa-solid fa-code me-2"></i>사관심사확률 공식 도출 완료, 소수점 이하 9자리까지 계산할 수 있습니다.<br><span class="ms-4">The officer review probability formula supports calculations to nine decimal places.</span></p>
-              <p class="mb-2"><i class="fa-solid fa-scale-balanced me-2"></i><a href="https://gall.dcinside.com/board/view/?id=nf&no=369673">확률 표시 변경 / Probability Display Update</a> : 게임물관리위원회 / Game Rating and Administration Committee · 게임사 / Game Operator · g_dori</p>
-              <p class="mb-2"><i class="fa-solid fa-house-signal me-2"></i><a href="https://www.navyfield.co.kr:444/board/view.asp?Num=427804&Sort=Z01">공식 홈페이지 공지 / Official Website Notice</a> : 2025/04 업데이트 / Updated April 2025</p>
-              <p class="mb-0"><i class="fa-solid fa-book-open me-2"></i><a href="https://www.mcst.go.kr/kor/s_notice/notice/noticeView.jsp?pSeq=17856">관련 법안 / Related Regulations</a> : 확률형 아이템 정보공개 관련 해설서 / Guide to probability-based item disclosure</p>
+              <p class="mb-2"><i class="fa-solid fa-code me-2"></i><span data-nf-ko="사관심사확률 공식 도출 완료, 소수점 이하 9자리까지 계산할 수 있습니다.">The officer review probability formula supports calculations to nine decimal places.</span></p>
+              <p class="mb-2"><i class="fa-solid fa-scale-balanced me-2"></i><a href="https://gall.dcinside.com/board/view/?id=nf&no=369673"><span data-nf-ko="확률 표시 변경">Probability Display Update</span></a> : <span data-nf-ko="게임물관리위원회 · 게임사">Game Rating and Administration Committee · Game Operator</span> · g_dori</p>
+              <p class="mb-2"><i class="fa-solid fa-house-signal me-2"></i><a href="https://www.navyfield.co.kr:444/board/view.asp?Num=427804&Sort=Z01"><span data-nf-ko="공식 홈페이지 공지">Official Website Notice</span></a> : <span data-nf-ko="2025/04 업데이트">Updated April 2025</span></p>
+              <p class="mb-0"><i class="fa-solid fa-book-open me-2"></i><a href="https://www.mcst.go.kr/kor/s_notice/notice/noticeView.jsp?pSeq=17856"><span data-nf-ko="관련 법안">Related Regulations</span></a> : <span data-nf-ko="확률형 아이템 정보공개 관련 해설서">Guide to probability-based item disclosure</span></p>
             </div>
           </section>
         </div>
@@ -183,8 +183,9 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
     crossorigin="anonymous"></script>
-  <script src="./common/scripts.js"></script>
-  <script src="./veteran_probability_simulator.js?v=20260902-self-contained-v5"></script>
+  <script src="./common/calculator-language.js?v=20261224-1"></script>
+<script src="./common/scripts.js"></script>
+  <script src="./veteran_probability_simulator.js?v=20261224-lang1"></script>
 </body>
 
 </html>

@@ -232,10 +232,6 @@ import {
             return null;
         }
     }
-    function browserLanguageServer() {
-        const preferredLanguage = navigator.languages?.[0] || navigator.language || "";
-        return /^ko(?:-|$)/i.test(String(preferredLanguage).trim()) ? "korea" : "global";
-    }
     function saveServerPreference(serverId) {
         if (!["korea", "global"].includes(serverId)) return;
         try {
@@ -244,8 +240,8 @@ import {
             // The selection still works when storage is unavailable or blocked.
         }
     }
-    server.value = storedServerPreference() || browserLanguageServer();
-    let selectedLanguage = server.value === "global" ? "en" : "ko";
+    server.value = storedServerPreference() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
+    let selectedLanguage = nfCalculatorLanguage.current;
     let catalog = null;
     let nationCatalog = null;
     let paths = [];
@@ -658,6 +654,7 @@ import {
     function setLanguage(nextLanguage) {
         if (!["ko", "en"].includes(nextLanguage) || nextLanguage === selectedLanguage) return;
         const savedState = captureShipLayerState();
+        nfCalculatorLanguage.select(nextLanguage);
         selectedLanguage = nextLanguage;
         applyLanguage();
         restoreShipLayerState(savedState);
@@ -4897,7 +4894,6 @@ import {
     });
     server.addEventListener("change", () => {
         saveServerPreference(server.value);
-        selectedLanguage = server.value === "global" ? "en" : "ko";
         selectServer();
     });
     nation.addEventListener("change", loadNationCatalogs);

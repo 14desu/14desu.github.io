@@ -149,7 +149,7 @@ import {
     const classChangeFlow = el("#class-change-flow");
     const numberFormatter = new Intl.NumberFormat("en-US");
 
-    let selectedLanguage = "ko";
+    let selectedLanguage = nfCalculatorLanguage.current;
     let sailorCatalog = null;
     let catalogLoadState = "loading";
     let catalogLoadError = "";
@@ -179,10 +179,6 @@ import {
     }
     function saveServer() {
         try { localStorage.setItem(SERVER_STORAGE_KEY, server()); } catch { /* selection still works */ }
-    }
-    function browserDefaultServer() {
-        const locale = navigator.languages?.[0] || navigator.language || "";
-        return /^ko(?:-|$)/i.test(locale) ? "korea" : "global";
     }
     function resetAxes() {
         const levels = server() === "korea" ? [80, 90, 100, 110, 120] : [80, 90, 100, 110, 125];
@@ -802,6 +798,9 @@ import {
             button.setAttribute("aria-pressed", String(active));
         });
         el("#cap-language-switch").setAttribute("aria-label", t().displayLanguage);
+        el("[data-path-filter]")?.parentElement?.setAttribute("aria-label", language() === "ko" ? "전직 트리 필터" : "Class change path filter");
+        el("#class-change-flow").setAttribute("aria-label", language() === "ko" ? "적용 전직 흐름" : "Applied class change path");
+        el("#veteran-presets").setAttribute("aria-label", language() === "ko" ? "사관수 프리셋" : "Veteran count presets");
         const selectedServer = server();
         serverSelect.replaceChildren(option("korea", t().koreaServer), option("global", t().globalServer));
         serverSelect.value = selectedServer;
@@ -829,6 +828,7 @@ import {
     }
     function setLanguage(nextLanguage) {
         if (!["ko", "en"].includes(nextLanguage) || nextLanguage === language()) return;
+        nfCalculatorLanguage.select(nextLanguage);
         selectedLanguage = nextLanguage;
         applyLanguage();
     }
@@ -877,8 +877,7 @@ import {
         }
     }
 
-    serverSelect.value = storedServer() || browserDefaultServer();
-    selectedLanguage = server() === "korea" ? "ko" : "en";
+    serverSelect.value = storedServer() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
     resetAxes();
     veteranCountInput.value = server() === "korea" ? "180" : "150";
     serverSelect.addEventListener("change", changeServer);

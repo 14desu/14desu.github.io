@@ -58,7 +58,7 @@ import {
             torpedoCapHelp: "어뢰캡은 가중어빌 760,800 기준입니다(45%형 일반 어뢰 발사관, 기뢰 제외).",
         },
     };
-    let selectedLanguage = "en";
+    let selectedLanguage = nfCalculatorLanguage.current;
     const language = () => selectedLanguage;
     const t = () => TEXT[language()];
 
@@ -1063,6 +1063,7 @@ import {
 
     function setLanguage(nextLanguage) {
         if (!["ko", "en"].includes(nextLanguage) || nextLanguage === selectedLanguage) return;
+        nfCalculatorLanguage.select(nextLanguage);
         selectedLanguage = nextLanguage;
         applyLanguage();
     }
