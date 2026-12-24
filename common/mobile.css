@@ -1,0 +1,31 @@
+/* Phone gutters. Keep controls and vertical rhythm at their original sizes. */
+@media (max-width: 575.98px) {
+    main.container-fluid,
+    main > .container-fluid:not(.cap-page),
+    main.hub-main,
+    .nf-resize-page main.resize-main,
+    footer > .container-fluid,
+    footer.hub-footer {
+        /* Bootstrap's px-* utilities use !important. */
+        padding-left: max(8px, env(safe-area-inset-left, 0px)) !important;
+        padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    }
+
+    main .card > .card-header,
+    main .card > .card-body:not(.p-0),
+    main .ps-chart-panel,
+    main .gun-range-result,
+    main .gun-range-chart-wrap {
+        padding-inline: 8px;
+    }
+
+    main.hub-main :is(.hub-service, .hub-tool, .hub-lab-group, .hub-contact),
+    .nf-resize-page main :is(.resize-hero-copy, .resize-hero-aside, .resize-feature,
+        .resize-toolbar, .resize-shortcuts, .resize-download-panel) {
+        padding-inline: 12px;
+    }
+
+    main .ps-table :is(th, td) {
+        padding-inline: 8px;
+    }
+}
