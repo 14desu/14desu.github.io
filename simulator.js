@@ -110,7 +110,7 @@ import {
     ];
     const TEXT = {
         ko: {
-            subtitle: "", settingsTitle: "수병 설정", calculatorSettings: "계산기 설정", sailorCalculation: "수병모드", shipCalculation: "함선모드", sailorLayer: "수병", addSailor: "수병 추가", removeSailor: "수병 삭제", captain: "함장", gunner: "포병", support: "보조", ship: "함선목록", shipPlaceholder: "함선을 선택하세요", modeHelp: "함선을 선택하면 함장 1명과 포병석·보조석 수에 맞춰 수병 탭이 자동으로 구성됩니다.", serverHelp: "글로벌 서버 사용자는 ‘Global server’를 선택하세요.",
+            subtitle: "", settingsTitle: "수병 설정", calculatorSettings: "계산기 설정", sailorCalculation: "수병모드", shipCalculation: "함선모드", sailorLayer: "수병", addSailor: "수병 추가", removeSailor: "수병 삭제", captain: "함장", gunner: "포병", support: "보조", ship: "함선목록", shipPlaceholder: "함선을 선택하세요", modeHelp: "함선을 선택하면 함장 1명과 포병석·보조석 수에 맞춰 수병 탭이 자동으로 구성됩니다.", globalServerHelp: "글로벌 서버 사용자는 ‘Global server’를 선택하세요.", koreaServerHelp: "한국 서버 사용자는 ‘Korea server’를 선택하세요.",
             shipOption: (name, level, type, gunnerSlots, supportSlots) => `${type} Lv.${level} ${name} 포병석 ${gunnerSlots} 보조석 ${supportSlots}`,
             shipCapacity: (total, gunnerSlots, supportSlots) => `탑승가능 수병수 ${total}명 (함장석1 + 포병석${gunnerSlots} + 보조석${supportSlots})`,
             shipRosterTitle: "함선 수병 설정", selectSailorLayer: "수병 좌석 선택",
@@ -154,7 +154,7 @@ import {
             performanceResultTableTitle: "수병 성능 시뮬레이션 결과",
         },
         en: {
-            subtitle: "", settingsTitle: "Sailor settings", calculatorSettings: "Simulator settings", sailorCalculation: "Sailor mode", shipCalculation: "Ship mode", sailorLayer: "Sailor", addSailor: "Add sailor", removeSailor: "Remove sailor", captain: "B.O.", gunner: "Gunner", support: "Support", ship: "Ship List", shipPlaceholder: "Select a ship", modeHelp: "Selecting a ship automatically creates 1 B.O. slot and its gunner and support sailor slots.", serverHelp: "Global server users: select “Global server”.",
+            subtitle: "", settingsTitle: "Sailor settings", calculatorSettings: "Simulator settings", sailorCalculation: "Sailor mode", shipCalculation: "Ship mode", sailorLayer: "Sailor", addSailor: "Add sailor", removeSailor: "Remove sailor", captain: "B.O.", gunner: "Gunner", support: "Support", ship: "Ship List", shipPlaceholder: "Select a ship", modeHelp: "Selecting a ship automatically creates 1 B.O. slot and its gunner and support sailor slots.", globalServerHelp: "If you play on the Global server, select “Global server”.", koreaServerHelp: "If you play on the Korea server, select “Korea server”.",
             shipOption: (name, level, type, gunnerSlots, supportSlots) => `${type} Lv.${level} ${name} Gunner ${gunnerSlots} Support ${supportSlots}`,
             shipCapacity: (total, gunnerSlots, supportSlots) => `${total} Sailor Slot (1 B.O. + ${gunnerSlots} Gunner + ${supportSlots} Support)`,
             shipRosterTitle: "Ship Sailor Settings", selectSailorLayer: "Select sailor slot",
@@ -222,7 +222,7 @@ import {
     const level = el("#sailor-level");
     const sailorType = el("#sailor-type");
     const boost = el("#sailor-boost");
-    const status = el("#sailor-status");
+    const nationError = el("#nation-load-error");
     const SERVER_PREFERENCE_STORAGE_KEY = "navyfield-simulator-server";
     function storedServerPreference() {
         try {
@@ -305,11 +305,6 @@ import {
     const hasPresetAbilityValue = (selected, key) => Object.prototype.hasOwnProperty.call(selected?.ability || {}, key);
     const hiddenGrowthInputDisabled = (selected) => server.value === "global" && selectedInitialLevel(selected) > 1;
 
-    function setStatus(message, kind = "secondary") {
-        status.hidden = false;
-        status.className = `alert alert-${kind} py-2`;
-        status.textContent = message;
-    }
     function updateIntroNoticeVisibility() {
         const hide = Boolean(server.value && nation.value);
         for (const block of [el(".renewal-message")]) {
@@ -581,6 +576,7 @@ import {
         const sailorLevel = selectedSailorLevel(selected) || selectedInitialLevel(selected);
         el("#hidden-growth-input-title").innerHTML = `<span class="step-number">${9 + shipStepOffset}.</span>${t().hiddenGrowthInput(sailorLevel)}`;
     }
+    const serverHelp = () => server.value === "global" ? t().koreaServerHelp : t().globalServerHelp;
     function applyLanguage() {
         document.documentElement.lang = language();
         updateLanguageSwitch();
@@ -590,7 +586,7 @@ import {
             "#performance-sailor-weight-heading": "sailorWeight",
             "#ship-guideline-length-label": "shipGuidelineLength",
             "#ship-equipment-t-gun-2-label": "shipEquipmentTGun2", "#ship-add-t-gun-label": "shipAddTGun",
-            "#sailor-subtitle": "subtitle", "#settings-title": "settingsTitle", "#ship-roster-title": "shipRosterTitle", "#ship-equipment-title": "shipEquipmentTitle", "#ship-equipment-fcs-label": "shipEquipmentFcs", "#ship-equipment-engine-label": "shipEquipmentEngine", "#ship-equipment-r-gun-label": "shipEquipmentRGun", "#ship-equipment-t-gun-label": "shipEquipmentTGun", "#ship-base-speed-label": "shipBaseSpeed", "#ship-target-guideline-label": "shipTargetGuideline", "#ship-r-gun-range-target-label": "shipRGunRangeTarget", "#ship-guideline-adjust-captain-label": "shipGuidelineAdjustCaptain", "#ship-performance-title": "shipPerformanceTitle", "#ship-repair-speed-label": "shipRepairSpeed", "#ship-overheat-speed-label": "shipOverheatSpeed", "#ship-overheat-time-label": "shipOverheatTime", "#ship-r-seat-heading": "shipPerformanceSeat", "#ship-t-seat-heading": "shipPerformanceSeat", "#ship-r-efficiency-heading": "shipReloadEfficiency", "#ship-t-efficiency-heading": "shipReloadEfficiency", "#ship-r-reload-heading": "shipImplementedReload", "#ship-t-reload-heading": "shipImplementedReload", "#server-help": "serverHelp", "#tree-title": "treeTitle", "#class-change-help": "classChangeHelp",
+            "#sailor-subtitle": "subtitle", "#settings-title": "settingsTitle", "#ship-roster-title": "shipRosterTitle", "#ship-equipment-title": "shipEquipmentTitle", "#ship-equipment-fcs-label": "shipEquipmentFcs", "#ship-equipment-engine-label": "shipEquipmentEngine", "#ship-equipment-r-gun-label": "shipEquipmentRGun", "#ship-equipment-t-gun-label": "shipEquipmentTGun", "#ship-base-speed-label": "shipBaseSpeed", "#ship-target-guideline-label": "shipTargetGuideline", "#ship-r-gun-range-target-label": "shipRGunRangeTarget", "#ship-guideline-adjust-captain-label": "shipGuidelineAdjustCaptain", "#ship-performance-title": "shipPerformanceTitle", "#ship-repair-speed-label": "shipRepairSpeed", "#ship-overheat-speed-label": "shipOverheatSpeed", "#ship-overheat-time-label": "shipOverheatTime", "#ship-r-seat-heading": "shipPerformanceSeat", "#ship-t-seat-heading": "shipPerformanceSeat", "#ship-r-efficiency-heading": "shipReloadEfficiency", "#ship-t-efficiency-heading": "shipReloadEfficiency", "#ship-r-reload-heading": "shipImplementedReload", "#ship-t-reload-heading": "shipImplementedReload", "#tree-title": "treeTitle", "#class-change-help": "classChangeHelp",
             "#class-change-bulk-label": "classChangeBulkLabel", "#class-change-bulk-help": "classChangeBulkHelp",
             "#result-title": "resultTitle", "#result-ability-help": "resultAbilityHelp", "#veteran-title": "veteranTitle", "#performance-input-title": "performanceInputTitle", "#performance-personnel-title": "performancePersonnelTitle", "#performance-seaman-adj-ability-title": "performanceSeamanAdjAbilityTitle", "#performance-fcs-title": "performanceFcsTitle", "#performance-fcs-name-heading": "performanceFcsName", "#performance-fcs-guide-length-heading": "performanceFcsGuideLength", "#performance-fcs-target-gun-heading": "performanceFcsTargetGun", "#performance-gun-title": "performanceGunTitle", "#performance-result-title": "performanceSimulationTitle", "#performance-result-table-title": "performanceResultTableTitle", "#performance-implemented-reload-title": "performanceImplementedReloadTitle", "#performance-implemented-reload-help": "performanceImplementedReloadHelp", "#performance-case-heading": "performanceCase", "#performance-condition-select-heading": "performanceOutput", "#performance-veteran-heading": "performanceVeteran", "#performance-expert-heading": "performanceExpert", "#performance-rookie-heading": "performanceRookie", "#performance-crew-count-heading": "performanceCrewCount", "#performance-crew-rate-heading": "performanceCrewRate", "#ability-help": "abilityHelp", "#hidden-growth-help": "hiddenHelp", "#tree-step-heading": "step", "#tree-class-heading": "className",
             "#tree-required-heading": "required", "#tree-actual-heading": "actual", "#tree-crew-heading": "crewGrowth",
@@ -616,12 +612,7 @@ import {
                 : "Final";
         });
         renderShipSailorPresetButtons();
-        el("#server-help").hidden = server.value === "global";
-        if (!nation.value) {
-            setStatus(server.value === "korea"
-                ? `${t().serverHelp}\n${t().nationPlaceholder}`
-                : t().nationPlaceholder);
-        }
+        el("#server-help").textContent = serverHelp();
         for (const ability of ABILITIES.slice(0, -1)) {
             el(`#tree-${ability[0]}-heading`).textContent = abilityLabel(ability);
         }
@@ -741,9 +732,7 @@ import {
         setClassChangeBulkFeedback();
         hideResults();
         updateIntroNoticeVisibility();
-        setStatus(server.value === "korea"
-            ? `${t().serverHelp}\n${t().nationPlaceholder}`
-            : t().nationPlaceholder);
+        nationError.hidden = true;
     }
     async function loadNationCatalogs() {
         const selectedServer = server.value;
@@ -766,11 +755,8 @@ import {
         hideResults();
         updateIntroNoticeVisibility();
         updateNationSelectionRequired();
-        if (!selectedNation) {
-            setStatus(t().nationPlaceholder);
-            return;
-        }
-        setStatus(t().loading);
+        nationError.hidden = true;
+        if (!selectedNation) return;
         try {
             const loadedCatalog = await staticNationCatalog(selectedServer, selectedNation);
             if (requestSequence !== catalogRequestSequence) return;
@@ -781,14 +767,14 @@ import {
             paths = buildPaths(catalog.sailors.filter((item) => item.requiredLevel > 0));
             renderPresetPathOptions(false);
             preset.disabled = false;
-            setStatus(t().paths(paths.length), "success");
         } catch (error) {
             if (requestSequence !== catalogRequestSequence) return;
             console.error(error);
             catalog = null;
             nationCatalog = null;
             resetShipSelection();
-            setStatus(t().loadError(error.message), "danger");
+            nationError.textContent = t().loadError(error.message);
+            nationError.hidden = false;
         }
     }
     function buildPaths(sailors) {
@@ -2109,8 +2095,6 @@ import {
         el("#result-section").hidden = false;
         el(".settings-result-layout")?.classList.add("has-result");
         setResultView("all");
-        status.hidden = true;
-        status.textContent = "";
         refreshActiveLayerSummary(path.at(-1)?.name || currentClassName);
         calculatePerformance();
     }
