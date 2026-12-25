@@ -29,7 +29,15 @@
         try { localStorage.setItem(key, current); } catch { /* Keep the in-page selection. */ }
         render();
     }
-    window.nfCalculatorLanguage = { browser, get current() { return current; }, select };
+    const nationNames = {
+        ko: { 1: "미국", 2: "영국", 3: "일본", 4: "독일", 5: "프랑스", 6: "소련", 7: "이탈리아", 8: "중국" },
+        en: { 1: "US Navy", 2: "Royal Navy", 3: "Imperial Navy", 4: "Kriegsmarine",
+              5: "Marine Nationale", 6: "Soviet Navy", 7: "Regia Marina", 8: "China Navy" },
+    };
+    function nationName(language, id, fallback) {
+        return nationNames[language]?.[Number(id)] || fallback;
+    }
+    window.nfCalculatorLanguage = { browser, nationName, get current() { return current; }, select };
     render();
     for (const button of document.querySelectorAll("[data-calc-language]")) {
         button.addEventListener("click", () => {
