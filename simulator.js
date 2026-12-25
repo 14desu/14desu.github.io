@@ -27,15 +27,9 @@ import {
         "Air Borne", "US Marine", "Air Assault", "Royal Marine", "IJN Air Borne", "IJN Marine",
         "Fallschirm Jaeger", "Marine", "GIA (Groupes de l'Infanterie de l'Air)", "French Marine",
     ]);
-    const NATIONS = {
-        korea: [
-            [1, "미국"], [2, "영국"], [3, "일본"], [4, "독일"],
-            [5, "프랑스"], [6, "소련"], [7, "이탈리아"],
-        ],
-        global: [
-            [1, "US Navy"], [2, "Royal Navy"], [3, "Imperial Navy"], [4, "Kriegsmarine"],
-            [5, "Marine Nationale"], [6, "Soviet Navy"], [7, "Regia Marina"], [8, "China Navy"],
-        ],
+    const NATION_IDS = {
+        korea: [1, 2, 3, 4, 5, 6, 7],
+        global: [1, 2, 3, 4, 5, 6, 7, 8],
     };
     function initialGrowthValues(base, overrides = {}) {
         return Object.fromEntries(ABILITIES.slice(0, -1).map(([key]) => [key, overrides[key] ?? base]));
@@ -277,16 +271,8 @@ import {
     const language = () => selectedLanguage;
     const t = () => TEXT[language()];
     const abilityLabel = (ability) => ability[language() === "ko" ? 1 : 2];
-    const localizedNationName = (serverId, nationId, fallback = "") => {
-        const names = {
-            ko: { 1: "미국", 2: "영국", 3: "일본", 4: "독일", 5: "프랑스", 6: "소련", 7: "이탈리아", 8: "중국" },
-            en: Object.fromEntries(NATIONS.global),
-        };
-        return names[language()]?.[Number(nationId)] || fallback || `${t().nation} ${nationId}`;
-    };
-    const nationName = (serverId, nationId) => {
-        const fallback = NATIONS[serverId]?.find(([id]) => id === Number(nationId))?.[1];
-        return localizedNationName(serverId, nationId, fallback);
+    const nationName = (nationId, fallback) => {
+        return nfCalculatorLanguage.nationName(language(), nationId, fallback || `${t().nation} ${nationId}`);
     };
     const availableSailorTypes = () => server.value === "global" ? GLOBAL_SAILOR_TYPES : KOREA_SAILOR_TYPES;
     const selectedSailorType = () => {
@@ -602,7 +588,7 @@ import {
         const selectedNationValue = nation.value;
         [...nation.options].forEach((item) => {
             item.textContent = item.value
-                ? localizedNationName(server.value, item.value, item.textContent)
+                ? nationName(item.value, item.textContent)
                 : t().nationPlaceholder;
         });
         nation.value = selectedNationValue;
@@ -723,7 +709,7 @@ import {
         nation.replaceChildren(option("", t().nationPlaceholder));
         preset.replaceChildren(option("", t().presetPlaceholder));
         renderPresetCustomDropdown();
-        for (const [id, name] of NATIONS[server.value]) nation.append(option(String(id), localizedNationName(server.value, id, name)));
+        for (const id of NATION_IDS[server.value]) nation.append(option(String(id), nationName(id)));
         nation.disabled = false;
         updateNationSelectionRequired();
         actualClassChangeLevels = [];
@@ -2081,8 +2067,7 @@ import {
         latestPerformanceContext.isCaptainPath = renderPerformanceFcsCatalog(appliedClasses);
         latestPerformanceContext.isGunnerPath = isGunnerPath(appliedClasses)
             || activeShipGunnerMountedGunValue() !== null;
-        el("#performance-fcs-guide-length").disabled = latestPerformanceContext.isCaptainPath
-            && el("#performance-fcs-target-gun").checked;
+        syncPerformanceGuideline();
         renderPerformanceGunInput(
             appliedClasses,
             currentLevel,
@@ -2090,7 +2075,7 @@ import {
         );
         const boostText = boost.options[boost.selectedIndex]?.textContent || t().none;
         const sailorPresetText = sailorType.options[sailorType.selectedIndex]?.textContent || "";
-        el("#result-summary").textContent = `${nationName(server.value, nation.value)} · ${currentClassName} · Lv.${currentLevel} · ${t().appliedSailorPreset}: ${sailorPresetText} · ${t().appliedBoost}: ${boostText}`;
+        el("#result-summary").textContent = `${nationName(nation.value)} · ${currentClassName} · Lv.${currentLevel} · ${t().appliedSailorPreset}: ${sailorPresetText} · ${t().appliedBoost}: ${boostText}`;
         el("#tree-section").hidden = false;
         el("#result-section").hidden = false;
         el(".settings-result-layout")?.classList.add("has-result");
@@ -2572,8 +2557,15 @@ import {
             if (isCarrierShip(ship) && seat.roleIndex <= CARRIER_AIRCRAFT_SLOTS) {
                 return carrierAircraftPathIndex(carrierAircraftMode);
             }
-            const isBattleship = String(ship?.ShipType || "").trim().toUpperCase() === "BB";
-            if (isBattleship && seat.roleIndex === 1) {
+            const shipType = String(ship?.ShipType || "").trim().toUpperCase();
+            if (shipType === "SS" && seat.roleIndex === 1) {
+                return pathIndexByFinalName(server.value === "korea" ? "잠수 항해관" : "Chief Planesman");
+            }
+            const globalSonarFirst = server.value === "global" && ["CA", "CL", "DD"].includes(shipType);
+            if ((shipType === "SS" && seat.roleIndex === 2) || (globalSonarFirst && seat.roleIndex === 1)) {
+                return pathIndexByFinalName(server.value === "korea" ? "음파 탐지관" : "Chief Sonarman");
+            }
+            if (shipType === "BB" && seat.roleIndex === 1) {
                 return deepestPathIndex((finalName) => server.value === "korea"
                     ? /정찰기/.test(finalName)
                     : /\bRecon\b/i.test(finalName));
@@ -2630,6 +2622,12 @@ import {
         if (pathIndex === "" || !Number.isInteger(numericPathIndex) || numericPathIndex < 0) return false;
         return isGunnerPath((paths[numericPathIndex] || []).map((stage) => stage.name || ""));
     }
+    function sonarClassChangeSettings(pathIndex) {
+        if (pathIndex === "" || !isRosterSonarClass(paths[Number(pathIndex)]?.at(-1)?.name)) return null;
+        return server.value === "korea"
+            ? lateClassChangeSettings(pathIndex, 120, "보조병")
+            : lateClassChangeSettings(pathIndex, 125, "Support Sailor");
+    }
     function globalShipClassChangeSettings(pathIndex, mode, seat) {
         if (mode === "reload") {
             const aaGunnerClass = globalTMountAaGunnerClass(seat);
@@ -2661,7 +2659,7 @@ import {
         }
         for (let index = startIndex; index < path.length; index += 1) {
             const requiredLevel = Number(path[index].requiredLevel) || 1;
-            const appliedLateLevel = server.value === "korea" && index === startIndex
+            const appliedLateLevel = server.value === "korea" && index === bulkStartIndex
                 ? Math.min(lateLevel, 25)
                 : lateLevel;
             levels[index] = String(Math.max(requiredLevel, appliedLateLevel));
@@ -2697,12 +2695,12 @@ import {
             return {
                 pathIndex,
                 typeId: "superElitePotential",
-                classChange: lateClassChangeSettings(pathIndex, 125, "Support Sailor"),
             };
         }
         return { pathIndex: pathIndexByFinalName("Chief Seaman"), typeId: "nfXSailor" };
     }
     function applyGlobalShipClassChangeMode(pathIndex, mode, seat) {
+        if (sonarClassChangeSettings(pathIndex)) return;
         const settings = globalShipClassChangeSettings(pathIndex, mode, seat);
         actualClassChangeLevels = settings.levels;
         bulkClassChangeLevel = settings.bulkLevel;
@@ -2738,9 +2736,10 @@ import {
             && Number(nation.value) === 3
             && defaultPresetIndex >= 0;
         const isCarrierAircraft = isCarrierSupport && seat.roleIndex <= CARRIER_AIRCRAFT_SLOTS;
-        if (globalCarrierSupport?.classChange) {
-            state.actualClassChangeLevels = globalCarrierSupport.classChange.levels;
-            state.bulkClassChangeLevel = globalCarrierSupport.classChange.bulkLevel;
+        const presetTiming = globalCarrierSupport?.classChange ?? sonarClassChangeSettings(defaultPresetIndex);
+        if (presetTiming) {
+            state.actualClassChangeLevels = presetTiming.levels;
+            state.bulkClassChangeLevel = presetTiming.bulkLevel;
         } else if (isCarrierAircraft) {
             const settings = carrierAircraftClassChangeSettings(defaultPresetIndex, carrierAircraftMode);
             state.actualClassChangeLevels = settings.levels;
@@ -3060,6 +3059,7 @@ import {
         if (simulatorMode !== "ship" || layer?.role !== "captain") return;
         // Do not dispatch change: manual edits must not trigger the full-expert reset.
         el("#ship-guideline-adjust-captain").checked = false;
+        syncCaptainDiet();
         el("#ship-guideline-adjustment-result").hidden = true;
     }
     function applyRosterPersonnelField(index, field, value) {
@@ -3252,17 +3252,25 @@ import {
                 const kind = rosterDietKind(layer, index);
                 diet.type = "checkbox";
                 diet.className = "form-check-input mt-0";
-                diet.checked = Boolean(layer.diet);
-                diet.disabled = !kind || !layerComposition;
+                const captainAdjustment = layer.role === "captain" ? el("#ship-guideline-adjust-captain") : null;
+                if (captainAdjustment) diet.id = "ship-captain-diet";
+                diet.checked = captainAdjustment ? captainAdjustment.checked : Boolean(layer.diet);
+                diet.disabled = captainAdjustment ? captainAdjustment.disabled : !kind || !layerComposition;
                 diet.setAttribute("aria-label", shipLayerLabel(layer, index) + " Diet");
                 const ko = language() === "ko";
-                diet.title = !kind ? (ko ? "적용 가능한 어빌캡 없음" : "No applicable ability cap")
+                diet.title = captainAdjustment ? t().shipGuidelineAdjustCaptain
+                    : !kind ? (ko ? "적용 가능한 어빌캡 없음" : "No applicable ability cap")
                     : kind === "sonar" ? (ko ? "음탐 100%" : "Sonar 100%")
                     : (ko ? "명중 100% + 연사 100%" : "Accuracy 100% + Reload 100%");
                 if (layer.diet && !layer.dietOriginal) {
                     diet.title += ko ? " - 캡 미달, 현재 인원 유지" : " - Cap unreachable, crew unchanged";
                 }
                 diet.addEventListener("change", () => {
+                    if (captainAdjustment) {
+                        captainAdjustment.checked = diet.checked;
+                        captainAdjustment.dispatchEvent(new Event("change"));
+                        return;
+                    }
                     layer.diet = diet.checked;
                     updateRosterDiets();
                     renderShipLayerTabs();
@@ -3309,6 +3317,10 @@ import {
                     detail.textContent = `${prefix}${format(value)}${suffix}`;
                     cell.append(detail);
                 };
+                const appendCapProgress = (cell, progress) => appendResultDetail(cell, progress, {
+                    prefix: Number(progress) >= 100 ? "Maxed " : "",
+                    suffix: "%",
+                });
                 let layerPerformance = null;
                 try {
                     layerPerformance = calculateShipLayerPerformance(
@@ -3374,7 +3386,10 @@ import {
                     const cell = resultCell(ability, showRosterAbility(key));
                     cell.dataset.rosterAbility = key;
                     if (!showRosterAbility(key)) return cell;
-                    if (key === "potential") {
+                    if (key === "potential" && isRosterSonarClass(summary.performanceContext?.sailorClass)) {
+                        cell.title = t().performanceSonarCapProgress;
+                        appendCapProgress(cell, layerPerformance?.sonarAbilityCapProgressPercent);
+                    } else if (key === "potential") {
                         appendResultDetail(cell, layerPerformance?.guidelineLength);
                     } else if (key === "repair") {
                         appendResultDetail(cell, layerPerformance?.repairSpeedPerSecond, { suffix: "/s" });
@@ -3386,10 +3401,7 @@ import {
                                 ? layerPerformance?.gunAccuracyAbilityCapProgressPercent
                                 : layerPerformance?.gunReloadAbilityCapProgressPercent;
                             if (key === "accuracy" && Number.isFinite(capProgress)) cell.title = accuracyCapTitle();
-                            appendResultDetail(cell, capProgress, {
-                                prefix: Number(capProgress) >= 100 ? "Maxed " : "",
-                                suffix: "%",
-                            });
+                            appendCapProgress(cell, capProgress);
                         } else if (key === "reload") {
                             appendResultDetail(cell, layerPerformance?.gunReloadEfficiencyChangePercent, {
                                 suffix: "%",
@@ -3685,6 +3697,29 @@ import {
         const clamped = Math.max(100, Math.min(9998, target));
         return clamped - (clamped % 2);
     }
+    function syncCaptainDiet() {
+        const diet = el("#ship-captain-diet");
+        if (!diet) return;
+        const adjustment = el("#ship-guideline-adjust-captain");
+        diet.checked = adjustment.checked;
+        diet.disabled = adjustment.disabled;
+    }
+    function syncPerformanceGuideline() {
+        const field = el("#performance-fcs-guide-length");
+        const shipTarget = el("#ship-target-guideline");
+        const linked = simulatorMode === "ship" && Boolean(selectedShip());
+        const previous = field.value;
+        if (linked) {
+            field.dataset.singleValue ??= field.value;
+            if (field.value !== shipTarget.value) field.value = shipTarget.value;
+        } else if (field.dataset.singleValue !== undefined) {
+            field.value = field.dataset.singleValue;
+            delete field.dataset.singleValue;
+        }
+        field.disabled = (linked && shipTarget.disabled)
+            || Boolean(latestPerformanceContext?.isCaptainPath && el("#performance-fcs-target-gun").checked);
+        return previous !== field.value;
+    }
     function updateShipGuidelineControls() {
         const shipIsReady = simulatorMode === "ship" && Boolean(selectedShip());
         const rGun = selectedShipEquipment("#ship-equipment-r-gun", "guns");
@@ -3707,6 +3742,8 @@ import {
         targetGuideline.disabled = !shipIsReady || rangeTarget.checked;
         adjustCaptain.disabled = !shipIsReady;
         if (adjustCaptain.disabled) adjustCaptain.checked = false;
+        syncCaptainDiet();
+        if (syncPerformanceGuideline() && latestPerformanceContext?.isCaptainPath) calculatePerformance();
     }
     function shipLayerPerformanceSignature(layer) {
         const summary = shipLayerSummary(layer);
@@ -4255,6 +4292,8 @@ import {
             rangeTargetCheckbox.disabled = true;
             adjustCaptainCheckbox.checked = false;
             adjustCaptainCheckbox.disabled = true;
+            syncCaptainDiet();
+            syncPerformanceGuideline();
             resetShipPerformance();
             return;
         }
@@ -4831,12 +4870,22 @@ import {
     });
     document.querySelectorAll("#ship-equipment-fcs, #ship-equipment-engine, #ship-equipment-r-gun, #ship-equipment-t-gun, #ship-equipment-t-gun-2")
         .forEach((select) => select.addEventListener("change", () => updateShipEquipmentCustomSelection(select)));
-    el("#ship-target-guideline").addEventListener("change", (event) => {
-        if (event.target.value !== "") {
-            event.target.value = String(normalizeTargetGuideline(event.target.value));
-        }
-        renderShipPerformance();
-    });
+    const shipGuideline = el("#ship-target-guideline");
+    const performanceGuideline = el("#performance-fcs-guide-length");
+    for (const field of [shipGuideline, performanceGuideline]) {
+        const other = field === shipGuideline ? performanceGuideline : shipGuideline;
+        field.addEventListener("input", () => {
+            if (simulatorMode === "ship" && selectedShip()) other.value = field.value;
+        });
+        field.addEventListener("change", () => {
+            if (field.value !== "") field.value = String(normalizeTargetGuideline(field.value));
+            if (simulatorMode === "ship" && selectedShip()) {
+                other.value = field.value;
+                renderShipPerformance();
+            }
+            calculatePerformance();
+        });
+    }
     el("#ship-r-gun-range-target").addEventListener("change", (event) => {
         updateShipGuidelineControls();
         if (!event.target.checked && el("#ship-guideline-adjust-captain").checked) {
@@ -4882,8 +4931,9 @@ import {
     });
     nation.addEventListener("change", loadNationCatalogs);
     preset.addEventListener("change", () => {
-        actualClassChangeLevels = [];
-        bulkClassChangeLevel = "";
+        const timing = sonarClassChangeSettings(preset.value);
+        actualClassChangeLevels = timing?.levels ?? [];
+        bulkClassChangeLevel = timing?.bulkLevel ?? "";
         el("#performance-fcs-target-gun").checked = false;
         setClassChangeBulkFeedback();
         updatePresetCustomSelection();
@@ -4927,12 +4977,6 @@ import {
         if (event.key !== "Enter") return;
         event.preventDefault();
         applyBulkClassChangeLevels();
-    });
-    el("#performance-fcs-guide-length").addEventListener("change", (event) => {
-        if (event.target.value !== "") {
-            event.target.value = String(normalizeTargetGuideline(event.target.value));
-        }
-        calculatePerformance();
     });
     el("#performance-fcs-target-gun").addEventListener("change", calculate);
     el("#performance-input-body").addEventListener("change", (event) => {
