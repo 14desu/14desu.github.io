@@ -24,10 +24,11 @@
   font-weight: 400;
 }
 .sb-topnav .navbar-brand.brand-bilingual .brand-en {
-  font-size: 0.94rem;
+  order: -1;
+  font-size: 1rem;
 }
 .sb-topnav .navbar-brand.brand-bilingual > :not(.brand-en) {
-  font-size: 1rem;
+  font-size: .85rem;
 }
 .sb-topnav .navbar-brand:not(.brand-bilingual) {
   font-size: 0;
@@ -38,11 +39,11 @@
   font-size: 1rem;
 }
 .sb-topnav .navbar-brand:not(.brand-bilingual)::before {
-  content: "네이비필드 수병계산기";
+  content: "Navyfield Simulator";
 }
 .sb-topnav .navbar-brand:not(.brand-bilingual)::after {
-  content: "Navyfield Simulator";
-  font-size: 0.94rem;
+  content: "네이비필드 수병계산기";
+  font-size: .85rem;
 }
 .sb-topnav.navbar-dark #sidebarToggle {
   color: rgba(255, 255, 255, 0.75);
