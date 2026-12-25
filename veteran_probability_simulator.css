@@ -1,0 +1,53 @@
+﻿.veteran-card { max-width: 1040px; }
+.veteran-intervals .btn { padding-inline: .4rem; }
+.veteran-table-wrap {
+  max-height: min(65vh, 620px);
+  overflow: auto;
+  border: 1px solid #cad7e1;
+  border-radius: .4rem;
+}
+.veteran-table-wrap .table {
+  min-width: 660px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #203a53;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.veteran-table-wrap :is(th, td) {
+  padding: .45rem .75rem;
+  vertical-align: middle;
+  border-color: #dfe7ee;
+  white-space: nowrap;
+  text-align: right;
+}
+.veteran-table-wrap th {
+  position: sticky;
+  background: #eef3f6;
+  font-weight: 600;
+}
+.veteran-table-wrap thead th { top: 0; z-index: 2; }
+.veteran-table-wrap th:first-child {
+  left: 0;
+  width: 7rem;
+  text-align: center;
+  border-right: 1px solid #cad7e1;
+}
+.veteran-table-wrap thead th:first-child { z-index: 3; }
+.veteran-table-wrap thead small {
+  display: inline-block;
+  padding: .08rem .35rem;
+  border-radius: .3rem;
+  background: #d7e7f7;
+  color: #164b7b;
+  font-weight: 600;
+}
+.veteran-table-wrap tbody tr:nth-child(even) td { background: #f7f9fb; }
+.veteran-table-wrap tbody tr:hover > :is(th, td) { background: #e5f2ff; }
+.veteran-table-wrap tbody tr:last-child > * { border-bottom: 0; }
+.veteran-table-wrap tbody input { min-width: 5rem; }
+@media (max-width: 575px) {
+  .veteran-intervals .btn { font-size: .82rem; padding-inline: .2rem; }
+  .veteran-table-wrap :is(th, td) { padding: .4rem .5rem; }
+  .veteran-table-wrap th:first-child { width: 5rem; }
+}
