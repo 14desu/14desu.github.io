@@ -15,10 +15,6 @@ import {
         "restore", "engine", "aircraft", "fighter", "bomber",
     ];
     const SERVER_STORAGE_KEY = "navyfield-simulator-server";
-    const NATION_NAMES = {
-        ko: { 1: "미국", 2: "영국", 3: "일본", 4: "독일", 5: "프랑스", 6: "소련", 7: "이탈리아", 8: "중국" },
-        en: { 1: "United States", 2: "United Kingdom", 3: "Japan", 4: "Germany", 5: "France", 6: "Soviet Union", 7: "Italy", 8: "China" },
-    };
     const TEXT = {
         ko: {
             pageTitle: "음탐상한 계산기", pageDescription: "한국·글로벌 서버 음탐병의 현재 레벨과 늦전직 레벨 조합별 음탐 수병범위를 비교합니다.", serverBadge: "한국어 · 한국 서버", languageName: "한국어", setupTitle: "수병 설정",
@@ -201,7 +197,7 @@ import {
         return Number.isFinite(numeric) ? Math.min(maximum, Math.max(minimum, Math.floor(numeric))) : fallback;
     }
     function localizedNationName(nation) {
-        return NATION_NAMES[language()]?.[Number(nation.id)] || nation.name;
+        return nfCalculatorLanguage.nationName(language(), nation.id, nation.name);
     }
     function sailorTypeName(type) {
         if (language() === "ko") return type.ko || GLOBAL_KOREAN_NAMES[type.id] || type.en || type.id;

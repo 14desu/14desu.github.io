@@ -154,13 +154,8 @@ import {
         advancedEliteSailorType("advancedEliteFighter", "Advanced Elite Fighter Lv12", "fighter"),
         advancedEliteSailorType("advancedEliteBomber", "Advanced Elite Bomber Lv12", "bomber"),
     ];
-    const KOREAN_NATION_NAMES = {
-        1: "미국", 2: "영국", 3: "일본", 4: "독일", 5: "프랑스", 6: "소련", 7: "이탈리아", 8: "중국",
-    };
     const sailorTypeName = (type) => type.name;
-    const nationName = (nation) => language() === "ko"
-        ? (KOREAN_NATION_NAMES[Number(nation.id)] || nation.name)
-        : nation.name;
+    const nationName = (nation) => nfCalculatorLanguage.nationName(language(), nation.id, nation.name);
 
     const apiBase = document.querySelector('meta[name="sailor-api-base"]')
         ?.content.replace(/\/$/, "") || "";
