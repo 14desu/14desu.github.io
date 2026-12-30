@@ -58,7 +58,7 @@ import {
             torpedoCapHelp: "어뢰캡은 가중어빌 760,800 기준입니다(45%형 일반 어뢰 발사관, 기뢰 제외).",
         },
     };
-    const selectedLanguage = nfCalculatorLanguage.current;
+    const selectedLanguage = nfSiteLanguage.current;
     const language = () => selectedLanguage;
     const t = () => TEXT[language()];
 
@@ -155,7 +155,7 @@ import {
         advancedEliteSailorType("advancedEliteBomber", "Advanced Elite Bomber Lv12", "bomber"),
     ];
     const sailorTypeName = (type) => type.name;
-    const nationName = (nation) => nfCalculatorLanguage.nationName(language(), nation.id, nation.name);
+    const nationName = (nation) => nfSiteLanguage.nationName(language(), nation.id, nation.name);
 
     const apiBase = document.querySelector('meta[name="sailor-api-base"]')
         ?.content.replace(/\/$/, "") || "";
@@ -1049,8 +1049,8 @@ import {
         }
     }
 
-    const transfer = nfCalculatorLanguage.takeTransfer();
-    nfCalculatorLanguage.onTransfer(() => ({
+    const transfer = nfSiteLanguage.takeTransfer();
+    nfSiteLanguage.onTransfer(() => ({
         nation: nationSelect.value, preset: presetSelect.value,
         sailor: sailorTypeSelect.value, enhancement: enhancementSelect.value,
         veterans: veteranCountInput.value, pathFilterMode, lateStageSelections,

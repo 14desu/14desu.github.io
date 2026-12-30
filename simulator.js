@@ -234,8 +234,8 @@ import {
             // The selection still works when storage is unavailable or blocked.
         }
     }
-    server.value = storedServerPreference() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
-    const selectedLanguage = nfCalculatorLanguage.current;
+    server.value = storedServerPreference() || (nfSiteLanguage.browser === "ko" ? "korea" : "global");
+    const selectedLanguage = nfSiteLanguage.current;
     let catalog = null;
     let nationCatalog = null;
     let paths = [];
@@ -272,7 +272,7 @@ import {
     const t = () => TEXT[language()];
     const abilityLabel = (ability) => ability[language() === "ko" ? 1 : 2];
     const nationName = (nationId, fallback) => {
-        return nfCalculatorLanguage.nationName(language(), nationId, fallback || `${t().nation} ${nationId}`);
+        return nfSiteLanguage.nationName(language(), nationId, fallback || `${t().nation} ${nationId}`);
     };
     const availableSailorTypes = () => server.value === "global" ? GLOBAL_SAILOR_TYPES : KOREA_SAILOR_TYPES;
     const selectedSailorType = () => {
@@ -5084,9 +5084,9 @@ import {
         if (!(button instanceof HTMLButtonElement)) return;
         setPathFilterMode(button.dataset.pathFilter);
     });
-    const transfer = nfCalculatorLanguage.takeTransfer();
+    const transfer = nfSiteLanguage.takeTransfer();
     if (transfer) server.value = transfer.server;
     selectServer();
-    nfCalculatorLanguage.onTransfer(captureTransfer);
+    nfSiteLanguage.onTransfer(captureTransfer);
     if (transfer) restoreTransfer(transfer);
 })();

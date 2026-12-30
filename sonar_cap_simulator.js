@@ -145,7 +145,7 @@ import {
     const classChangeFlow = el("#class-change-flow");
     const numberFormatter = new Intl.NumberFormat("en-US");
 
-    const selectedLanguage = nfCalculatorLanguage.current;
+    const selectedLanguage = nfSiteLanguage.current;
     let sailorCatalog = null;
     let catalogLoadState = "loading";
     let catalogLoadError = "";
@@ -197,7 +197,7 @@ import {
         return Number.isFinite(numeric) ? Math.min(maximum, Math.max(minimum, Math.floor(numeric))) : fallback;
     }
     function localizedNationName(nation) {
-        return nfCalculatorLanguage.nationName(language(), nation.id, nation.name);
+        return nfSiteLanguage.nationName(language(), nation.id, nation.name);
     }
     function sailorTypeName(type) {
         if (language() === "ko") return type.ko || GLOBAL_KOREAN_NAMES[type.id] || type.en || type.id;
@@ -815,8 +815,8 @@ import {
             renderMatrix();
         } else if (sailorCatalog && nationSelect.value && sonarPaths.length === 0) setStatus(t().noSonarPath, "warning");
     }
-    const transfer = nfCalculatorLanguage.takeTransfer();
-    nfCalculatorLanguage.onTransfer(() => ({
+    const transfer = nfSiteLanguage.takeTransfer();
+    nfSiteLanguage.onTransfer(() => ({
         server: server(), nation: nationSelect.value, preset: presetSelect.value,
         sailor: sailorTypeSelect.value, enhancement: enhancementSelect.value,
         veterans: veteranCountInput.value, pathFilterMode, lateStageSelections,
@@ -885,7 +885,7 @@ import {
         }
     }
 
-    serverSelect.value = transfer?.server || storedServer() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
+    serverSelect.value = transfer?.server || storedServer() || (nfSiteLanguage.browser === "ko" ? "korea" : "global");
     resetAxes();
     veteranCountInput.value = server() === "korea" ? "180" : "150";
     serverSelect.addEventListener("change", changeServer);
