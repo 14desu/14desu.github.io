@@ -145,7 +145,7 @@ import {
     const classChangeFlow = el("#class-change-flow");
     const numberFormatter = new Intl.NumberFormat("en-US");
 
-    let selectedLanguage = nfCalculatorLanguage.current;
+    const selectedLanguage = nfCalculatorLanguage.current;
     let sailorCatalog = null;
     let catalogLoadState = "loading";
     let catalogLoadError = "";
@@ -475,7 +475,7 @@ import {
             classChangeFlow.append(node);
         });
     }
-    function renderSelectedPath() {
+    function renderSelectedPath(savedStages) {
         const path = selectedPath();
         if (!path) {
             lateStageSelections = [];
@@ -483,7 +483,7 @@ import {
             matrixSection.hidden = true;
             return;
         }
-        lateStageSelections = defaultLateStageSelections(path);
+        lateStageSelections = savedStages?.length === path.length ? savedStages : defaultLateStageSelections(path);
         renderPathTable(path);
         renderClassChangeFlow(path);
         pathSection.hidden = false;
@@ -783,17 +783,10 @@ import {
     }
     function applyLanguage() {
         document.documentElement.lang = language();
-        document.title = t().pageTitle;
         document.querySelectorAll("[data-i18n]").forEach((element) => {
             const value = t()[element.dataset.i18n];
             if (typeof value === "string") element.textContent = value;
         });
-        document.querySelectorAll("#cap-language-switch [data-language]").forEach((button) => {
-            const active = button.dataset.language === language();
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-        el("#cap-language-switch").setAttribute("aria-label", t().displayLanguage);
         el("[data-path-filter]")?.parentElement?.setAttribute("aria-label", language() === "ko" ? "전직 트리 필터" : "Class change path filter");
         el("#class-change-flow").setAttribute("aria-label", language() === "ko" ? "적용 전직 흐름" : "Applied class change path");
         el("#veteran-presets").setAttribute("aria-label", language() === "ko" ? "사관수 프리셋" : "Veteran count presets");
@@ -822,12 +815,31 @@ import {
             renderMatrix();
         } else if (sailorCatalog && nationSelect.value && sonarPaths.length === 0) setStatus(t().noSonarPath, "warning");
     }
-    function setLanguage(nextLanguage) {
-        if (!["ko", "en"].includes(nextLanguage) || nextLanguage === language()) return;
-        nfCalculatorLanguage.select(nextLanguage);
-        selectedLanguage = nextLanguage;
-        applyLanguage();
+    const transfer = nfCalculatorLanguage.takeTransfer();
+    nfCalculatorLanguage.onTransfer(() => ({
+        server: server(), nation: nationSelect.value, preset: presetSelect.value,
+        sailor: sailorTypeSelect.value, enhancement: enhancementSelect.value,
+        veterans: veteranCountInput.value, pathFilterMode, lateStageSelections,
+        columnSettings, lateLevels, showCellDetails,
+    }));
+    function restoreTransfer(saved) {
+        pathFilterMode = saved.pathFilterMode;
+        updatePathFilterButtons();
+        nationSelect.value = saved.nation;
+        renderPresets(false);
+        sailorTypeSelect.value = saved.sailor;
+        renderEnhancementOptions(false);
+        enhancementSelect.value = saved.enhancement;
+        veteranCountInput.value = saved.veterans;
+        updateVeteranPresetButtons();
+        columnSettings.splice(0, columnSettings.length, ...saved.columnSettings);
+        lateLevels.splice(0, lateLevels.length, ...saved.lateLevels);
+        showCellDetails = saved.showCellDetails;
+        presetSelect.value = saved.preset;
+        updatePresetCustomSelection();
+        renderSelectedPath(saved.lateStageSelections);
     }
+
     function changeServer() {
         saveServer();
         updateServerBadge();
@@ -873,14 +885,13 @@ import {
         }
     }
 
-    serverSelect.value = storedServer() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
+    serverSelect.value = transfer?.server || storedServer() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
     resetAxes();
     veteranCountInput.value = server() === "korea" ? "180" : "150";
     serverSelect.addEventListener("change", changeServer);
     nationSelect.addEventListener("change", () => renderPresets(false));
     presetSelect.addEventListener("change", () => { updatePresetCustomSelection(); renderSelectedPath(); });
     document.querySelectorAll("[data-path-filter]").forEach((button) => button.addEventListener("click", () => setPathFilterMode(button.dataset.pathFilter)));
-    document.querySelectorAll("#cap-language-switch [data-language]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.language)));
     sailorTypeSelect.addEventListener("change", changeSailorType);
     enhancementSelect.addEventListener("change", renderMatrix);
     veteranCountInput.addEventListener("input", updateVeteranPresetButtons);
@@ -894,5 +905,7 @@ import {
     renderSailorTypes(false);
     renderEnhancementOptions(false);
     updatePathFilterButtons();
-    loadCatalog();
+    loadCatalog().then(() => {
+        if (transfer && sailorCatalog) restoreTransfer(transfer);
+    });
 })();

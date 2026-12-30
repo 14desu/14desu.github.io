@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko" data-calculator-language="ko">
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function (w, d, s, l, i) {
+        w[l] = w[l] || []; w[l].push({
+            'gtm.start': new Date().getTime(), event: 'gtm.js'
+        });
+        var f = d.getElementsByTagName(s)[0],
+            j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-W4SDTS7');</script>
+    <!-- End Google Tag Manager -->
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="글로벌 서버에서 국가와 포병 또는 어뢰병 전직 경로를 선택해 연사상한 달성률, 수리 속도와 필요한 사관 수를 비교하세요.">
+    <meta name="sailor-api-base" content="https://navyfield-simulator-api.14desu.workers.dev">
+    <title>네이비필드 연사상한 계산기</title>
+    <link rel="canonical" href="https://14desu.github.io/global_reload_cap_simulator_ko.html">
+    <link rel="alternate" hreflang="en" href="https://14desu.github.io/global_reload_cap_simulator.html">
+    <link rel="alternate" hreflang="ko" href="https://14desu.github.io/global_reload_cap_simulator_ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://14desu.github.io/global_reload_cap_simulator.html">
+    <link href="common/styles.css?v=20261018-1" rel="stylesheet">
+    <link href="common/site.css?v=20261225-navbar" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
+    <script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" crossorigin="anonymous"></script>
+    <!-- Google Ads -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6857135903814462"
+        crossorigin="anonymous"></script>
+    <script>
+        $(function () {
+            $("#navbar").load("./common/navbar.html");
+            $("#sidenavAccordion").load("./common/sidebar.html?v=20261004-cap-titles-v1");
+        });
+    </script>
+    <link href="./common/calculators.css?v=20261018-1" rel="stylesheet">
+    <link href="./global_reload_cap_simulator.css?v=20261122-torpedo-v1" rel="stylesheet">
+    <link rel="stylesheet" href="common/mobile.css?v=20261224-1">
+</head>
+<body class="sb-nav-fixed nf-tool-page nf-page-global-reload-cap-simulator nf-cap-calculator">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W4SDTS7" height="0" width="0"
+    style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <a class="navbar-brand ps-3 brand-bilingual" href="https://14desu.github.io/"><span class="brand-en" lang="en">Navyfield Simulator</span><span class="brand-ko" lang="ko">네이비필드 수병계산기</span></a>
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="사이드바 열기/닫기"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+    <ul id="navbar" class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4"></ul>
+</nav>
+<div id="layoutSidenav">
+    <div id="layoutSidenav_nav"><nav class="sb-sidenav accordion sb-sidenav-light" id="sidenavAccordion"></nav></div>
+    <div id="layoutSidenav_content">
+        <main>
+            <div class="container-fluid px-3 cap-page">
+                <header class="cap-hero">
+                    <div>
+                        <h1><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="pageTitle">연사상한 계산기</span></h1>
+                        <p>글로벌 서버에서 국가와 포병 또는 어뢰병 전직 경로를 선택해 연사상한 달성률, 수리 속도와 필요한 사관 수를 비교하세요.</p>
+                    </div>
+                    <span class="cap-server-badge"><i class="fa-solid fa-globe"></i> <span data-i18n="serverFixed">글로벌 서버 고정</span></span>
+                </header>
+
+                <section class="card cap-card mb-3">
+                    <div class="card-header cap-setup-header">
+                        <span data-i18n="setupTitle">수병 설정</span>
+                        <div id="cap-language-switch" class="btn-group cap-language-switch" role="group" aria-label="표시 언어">
+                            <a class="btn btn-outline-light active" aria-current="page" href="./global_reload_cap_simulator_ko.html" lang="ko" hreflang="ko" data-language="ko">한국어</a>
+                            <a class="btn btn-outline-light" href="./global_reload_cap_simulator.html" lang="en" hreflang="en" data-language="en">English</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="cap-config-grid">
+                            <div class="cap-field">
+                                <label for="server" data-i18n="server">서버</label>
+                                <select id="server" class="form-select" disabled><option value="global">글로벌 서버</option></select>
+                            </div>
+                            <div class="cap-field">
+                                <label for="nation" data-i18n="nation">국가</label>
+                                <select id="nation" class="form-select" disabled><option value="">국가 목록을 불러오는 중…</option></select>
+                            </div>
+                            <div class="cap-field">
+                                <div class="path-preset-heading">
+                                    <label for="class-change-preset-toggle" data-i18n="pathPreset">전직 트리 프리셋</label>
+                                    <div class="btn-group path-filter-buttons" role="group" aria-label="전직 트리 필터">
+                                        <button class="btn btn-outline-secondary" type="button" data-path-filter="all" data-i18n="all" aria-pressed="false">전체</button>
+                                        <button class="btn btn-outline-secondary active" type="button" data-path-filter="final" data-i18n="final" aria-pressed="true">최종</button>
+                                    </div>
+                                </div>
+                                <select id="class-change-preset" class="visually-hidden" tabindex="-1" aria-hidden="true" disabled><option value="">포병·어뢰병 전직 트리를 선택하세요</option></select>
+                                <div class="dropdown">
+                                    <button id="class-change-preset-toggle" class="form-select preset-custom-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" disabled><span class="preset-custom-placeholder">포병·어뢰병 전직 트리를 선택하세요</span></button>
+                                    <div id="class-change-preset-menu" class="dropdown-menu preset-custom-menu"></div>
+                                </div>
+                            </div>
+                            <div class="cap-field">
+                                <label for="sailor-type" data-i18n="sailorPreset">수병 프리셋</label>
+                                <select id="sailor-type" class="form-select"></select>
+                            </div>
+                            <div class="cap-field">
+                                <label for="enhancement" data-i18n="enhancementItem">수병 강화 아이템</label>
+                                <select id="enhancement" class="form-select">
+                                    <option value="none">강화 없음</option>
+                                    <option value="all:20" selected>프리미엄 수병 / 전체 20% 강화</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="status" class="alert alert-secondary cap-status" role="status" aria-live="polite">수병 카탈로그를 불러오는 중…</div>
+                    </div>
+                </section>
+
+                <section id="path-section" class="card cap-card mb-3" hidden>
+                    <div class="card-header" data-i18n="appliedPath">적용 전직 트리</div>
+                    <div class="card-body">
+                        <div class="path-table-wrap">
+                            <table class="table table-bordered table-striped table-sm path-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="step">단계</th><th data-i18n="className">병종</th><th data-i18n="requiredLevel">전직 가능 Lv.</th><th data-i18n="actualLevel">실제 전직 Lv.</th><th data-i18n="lateApply">늦전직 적용</th><th data-i18n="crewGrowth">수병수 성장</th>
+                                        <th data-i18n="potential">잠재</th><th data-i18n="accuracy">명중</th><th data-i18n="reload">연사</th><th data-i18n="torpedo">어뢰</th><th data-i18n="antiAir">대공</th>
+                                        <th data-i18n="repair">수리</th><th data-i18n="restore">보수</th><th data-i18n="engine">기관</th><th data-i18n="aircraft">함재</th><th data-i18n="fighter">전투</th><th data-i18n="bomber">폭격</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="path-table-body"></tbody>
+                            </table>
+                        </div>
+                            <p class="form-text mb-0 mt-2" data-i18n="pathHelp">기본적으로 Lv.12 수병 이후의 모든 단계에 늦전직을 적용합니다. 체크한 병종은 행렬의 늦전직 레벨을, 체크하지 않은 병종은 전직 가능 레벨을 사용합니다. 앞 단계보다 먼저 전직할 수는 없습니다.</p>
+                    </div>
+                </section>
+
+                <section id="matrix-section" class="card cap-card mb-3" hidden>
+                    <div class="card-header" data-i18n="matrixTitle">연사캡 도달률 및 수리속도 예상</div>
+                    <div class="card-body">
+                        <div id="matrix-summary" class="matrix-summary" aria-live="polite"></div>
+                        <div id="class-change-flow" class="class-change-flow" aria-label="적용 전직 흐름"></div>
+                        <div class="matrix-controls">
+                            <div>
+                                <div class="veteran-preset-heading">
+                                    <label for="veteran-count" data-i18n="veterans">사관</label>
+                                    <div class="btn-group path-filter-buttons" role="group" aria-label="사관수 프리셋">
+                                        <button class="btn btn-outline-secondary" type="button" data-veteran-preset="100" aria-pressed="false">100</button>
+                                        <button class="btn btn-outline-secondary active" type="button" data-veteran-preset="150" aria-pressed="true">150</button>
+                                        <button class="btn btn-outline-secondary" type="button" data-veteran-preset="200" aria-pressed="false">200</button>
+                                        <button class="btn btn-outline-secondary" type="button" data-veteran-preset="250" aria-pressed="false">250</button>
+                                        <button class="btn btn-outline-secondary" type="button" data-veteran-preset="300" aria-pressed="false">300</button>
+                                    </div>
+                                </div>
+                                <input id="veteran-count" class="form-control form-control-sm" type="number" inputmode="numeric" min="0" max="9999" step="1" value="150">
+                            </div>
+                            <p class="form-text" data-i18n="veteranHelp">입력한 사관수는 모든 셀에 공통으로 적용되며, 나머지 수병은 모두 숙련병으로 계산합니다. 글로벌 서버의 사관 상한은 총수병수의 50%입니다.</p>
+                        </div>
+                        <div id="torpedo-cap-controls" class="matrix-controls" hidden>
+                            <p id="torpedo-cap-help" class="form-text" data-i18n="torpedoCapHelp">어뢰캡은 가중어빌 760,800 기준입니다(45%형 일반 어뢰 발사관, 기뢰 제외).</p>
+                        </div>
+                        <div class="matrix-wrap">
+                            <table class="table table-bordered cap-matrix" aria-describedby="matrix-help">
+                                <thead id="matrix-head"></thead>
+                                <tbody id="matrix-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="matrix-help" class="color-legend">
+                            <span data-i18n="low">낮음</span><span class="legend-bar" aria-hidden="true"></span><span data-i18n="reloadCap100">연사캡 100%</span><span>·</span><span data-i18n="unavailableHelp">회색 셀은 늦전직 레벨이 현재 레벨보다 높아 계산할 수 없습니다.</span>
+                        </div>
+                        <div class="target-matrix-section">
+                            <h2 class="target-matrix-title" data-i18n="targetMatrixTitle">연사캡 100% 최소 사관수 및 수리속도</h2>
+                            <div class="matrix-wrap">
+                                <table class="table table-bordered cap-matrix" aria-describedby="target-matrix-help">
+                                    <thead id="target-matrix-head"></thead>
+                                    <tbody id="target-matrix-body"></tbody>
+                                </table>
+                            </div>
+                            <p id="target-matrix-help" class="form-text mb-0 mt-2" data-i18n="targetMatrixHelp">각 셀은 총수병수의 50% 사관 한도 안에서 연사캡 100%를 달성하는 최소 사관수를 찾습니다. 나머지 수병은 모두 숙련병으로 계산합니다.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer class="py-4 bg-light mt-auto"><div class="container-fluid px-4"><div class="text-muted small">Copyright &copy; g_dori</div></div></footer>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script src="./common/calculator-language.js?v=20261230-1"></script>
+<script src="./common/scripts.js?v=20261230-1"></script>
+<script type="module" src="./global_reload_cap_simulator.js?v=20261230-1"></script>
+</body>
+</html>

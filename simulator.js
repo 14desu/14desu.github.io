@@ -104,7 +104,7 @@ import {
     ];
     const TEXT = {
         ko: {
-            subtitle: "", settingsTitle: "수병 설정", calculatorSettings: "계산기 설정", sailorCalculation: "수병모드", shipCalculation: "함선모드", sailorLayer: "수병", addSailor: "수병 추가", removeSailor: "수병 삭제", captain: "함장", gunner: "포병", support: "보조", ship: "함선목록", shipPlaceholder: "함선을 선택하세요", modeHelp: "함선을 선택하면 함장 1명과 포병석·보조석 수에 맞춰 수병 탭이 자동으로 구성됩니다.", globalServerHelp: "글로벌 서버 사용자는 ‘Global server’를 선택하세요.", koreaServerHelp: "한국 서버 사용자는 ‘Korea server’를 선택하세요.",
+            subtitle: "", settingsTitle: "수병 설정", calculatorSettings: "계산기 설정", sailorCalculation: "수병모드", shipCalculation: "함선모드", sailorLayer: "수병", addSailor: "수병 추가", removeSailor: "수병 삭제", captain: "함장", gunner: "포병", support: "보조", ship: "함선목록", shipPlaceholder: "함선을 선택하세요", modeHelp: "함선을 선택하면 함장 1명과 포병석·보조석 수에 맞춰 수병 탭이 자동으로 구성됩니다.", globalServerHelp: "글로벌 서버 사용자는 ‘글로벌 서버’를 선택하세요.", koreaServerHelp: "한국 서버 사용자는 ‘한국 서버’를 선택하세요.",
             shipOption: (name, level, type, gunnerSlots, supportSlots) => `${type} Lv.${level} ${name} 포병석 ${gunnerSlots} 보조석 ${supportSlots}`,
             shipCapacity: (total, gunnerSlots, supportSlots) => `탑승가능 수병수 ${total}명 (함장석1 + 포병석${gunnerSlots} + 보조석${supportSlots})`,
             shipRosterTitle: "함선 수병 설정", selectSailorLayer: "수병 좌석 선택",
@@ -235,7 +235,7 @@ import {
         }
     }
     server.value = storedServerPreference() || (nfCalculatorLanguage.browser === "ko" ? "korea" : "global");
-    let selectedLanguage = nfCalculatorLanguage.current;
+    const selectedLanguage = nfCalculatorLanguage.current;
     let catalog = null;
     let nationCatalog = null;
     let paths = [];
@@ -565,7 +565,6 @@ import {
     const serverHelp = () => server.value === "global" ? t().koreaServerHelp : t().globalServerHelp;
     function applyLanguage() {
         document.documentElement.lang = language();
-        updateLanguageSwitch();
         el("#active-sailor-layer").setAttribute("aria-label", t().selectSailorLayer);
         const labels = {
             "#ship-sailor-weight-label": "shipSailorWeight",
@@ -594,8 +593,8 @@ import {
         nation.value = selectedNationValue;
         document.querySelectorAll(".path-filter-button").forEach((button) => {
             button.textContent = button.dataset.pathFilter === "all"
-                ? "All"
-                : "Final";
+                ? (language() === "ko" ? "전체" : "All")
+                : (language() === "ko" ? "최종" : "Final");
         });
         renderShipSailorPresetButtons();
         el("#server-help").textContent = serverHelp();
@@ -620,21 +619,83 @@ import {
         renderShipLayerTabs();
         renderShipPerformance();
     }
-    function updateLanguageSwitch() {
-        document.querySelectorAll("#simulator-language-switch [data-language]").forEach((button) => {
-            const active = button.dataset.language === language();
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-        el("#simulator-language-switch")?.setAttribute("aria-label", language() === "ko" ? "표시 언어" : "Display language");
+    // Save the editable roster, without duplicating computed catalog data for every seat.
+    const equipmentIds = [
+        "ship-equipment-fcs", "ship-equipment-engine", "ship-equipment-r-gun",
+        "ship-equipment-t-gun", "ship-equipment-t-gun-2", "ship-add-t-gun",
+        "ship-base-speed", "ship-target-guideline", "ship-r-gun-range-target", "ship-veteran-bulk-input",
+        "ship-guideline-adjust-captain", "performance-fcs-target-gun", "performance-fcs-guide-length",
+    ];
+    function captureTransfer() {
+        const rosters = { ...layerSets, [simulatorMode]: shipLayers };
+        const layers = {};
+        for (const [mode, roster] of Object.entries(rosters)) {
+            layers[mode] = roster.map(({ summary, ...seat }) => seat);
+        }
+        layers[simulatorMode][activeShipLayer].state = captureShipLayerState();
+        const equipment = {};
+        for (const id of equipmentIds) {
+            const field = document.getElementById(id);
+            equipment[id] = field.type === "checkbox" ? field.checked : field.dataset.manualValue ?? field.value;
+        }
+        return {
+            server: server.value, nation: nation.value, ship: el("#ship-select").value,
+            simulatorMode, layers, indexes: { ...activeLayerIndexes, [simulatorMode]: activeShipLayer },
+            shipClassFilter, globalShipSpecialtyMode, carrierAircraftMode, pathFilterMode,
+            shipVeteranBulkScope, shipRosterAbilityView, resultView, equipment,
+            gun: el("#performance-gun-select").value, fcs: el("#performance-fcs-select").value,
+        };
     }
-    function setLanguage(nextLanguage) {
-        if (!["ko", "en"].includes(nextLanguage) || nextLanguage === selectedLanguage) return;
-        const savedState = captureShipLayerState();
-        nfCalculatorLanguage.select(nextLanguage);
-        selectedLanguage = nextLanguage;
-        applyLanguage();
-        restoreShipLayerState(savedState);
+    async function restoreTransfer(saved) {
+        nation.value = saved.nation;
+        pathFilterMode = saved.pathFilterMode;
+        updatePathFilterButtons();
+        if (nation.value) {
+            const loading = loadNationCatalogs();
+            const request = catalogRequestSequence;
+            await loading;
+            if (!catalog || request !== catalogRequestSequence) return;
+        }
+        shipClassFilter = saved.shipClassFilter;
+        globalShipSpecialtyMode = saved.globalShipSpecialtyMode;
+        carrierAircraftMode = saved.carrierAircraftMode;
+        shipVeteranBulkScope = saved.shipVeteranBulkScope;
+        shipRosterAbilityView = saved.shipRosterAbilityView;
+        simulatorMode = saved.simulatorMode;
+        el(simulatorMode === "ship" ? "#ship-mode" : "#single-sailor-mode").checked = true;
+        Object.assign(layerSets, saved.layers);
+        Object.assign(activeLayerIndexes, saved.indexes);
+        shipLayers = layerSets[simulatorMode];
+        activeShipLayer = activeLayerIndexes[simulatorMode];
+        if (saved.nation) populateShipOptions();
+        el("#ship-select").value = saved.ship;
+        const ship = selectedShip();
+        populateShipEquipmentSettings(ship);
+        if (ship) {
+            const guns = Number(ship.GunnerSailorSlot);
+            const support = Number(ship.SupportSailorSlot);
+            el("#ship-capacity-help").textContent = t().shipCapacity(1 + guns + support, guns, support);
+        }
+        for (const id of equipmentIds) {
+            const field = document.getElementById(id);
+            if (field.type === "checkbox") field.checked = saved.equipment[id];
+            else field.value = saved.equipment[id];
+            if (field instanceof HTMLSelectElement) updateShipEquipmentCustomSelection(field);
+        }
+        updateAdditionalTGunControl();
+        updateShipBaseSpeedInputState();
+        updateShipGuidelineControls();
+        performanceServer = server.value;
+        updateStepLabels();
+        updateSimulatorModeUi();
+        renderShipSailorPresetButtons();
+        restoreShipLayerState(shipLayers[activeShipLayer].state);
+        calculateAllShipLayerSummaries();
+        renderShipLayerTabs();
+        if (saved.fcs) el("#performance-fcs-select").value = saved.fcs;
+        if (saved.gun) el("#performance-gun-select").value = saved.gun;
+        calculate();
+        setResultView(saved.resultView);
     }
     function setResultView(view) {
         resultView = view;
@@ -860,7 +921,7 @@ import {
         group.className = "btn-group path-filter-buttons";
         group.setAttribute("role", "group");
         group.setAttribute("aria-label", language() === "ko" ? "전직 트리 필터" : "Class change path filter");
-        for (const [value, label] of [["all", "All"], ["final", "Final"]]) {
+        for (const [value, label] of [["all", language() === "ko" ? "전체" : "All"], ["final", language() === "ko" ? "최종" : "Final"]]) {
             const button = document.createElement("button");
             const active = pathFilterMode === value;
             button.type = "button";
@@ -4615,20 +4676,7 @@ import {
         const modeTitle = document.createElement("span");
         modeTitle.id = "calculator-settings-title";
         modeTitle.textContent = "계산기 설정";
-        const languageSwitch = document.createElement("div");
-        languageSwitch.id = "simulator-language-switch";
-        languageSwitch.className = "btn-group language-switch";
-        languageSwitch.setAttribute("role", "group");
-        languageSwitch.setAttribute("aria-label", "표시 언어");
-        [["ko", "한국어"], ["en", "English"]].forEach(([languageId, label]) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "btn btn-outline-light";
-            button.dataset.language = languageId;
-            button.textContent = label;
-            button.addEventListener("click", () => setLanguage(languageId));
-            languageSwitch.append(button);
-        });
+        const languageSwitch = el("#simulator-language-switch");
         modeBody.querySelector('label[for="single-sailor-mode"]').id = "single-sailor-mode-label";
         modeBody.querySelector('label[for="ship-mode"]').id = "ship-mode-label";
         for (const label of modeButtons.querySelectorAll("label")) {
@@ -5036,5 +5084,9 @@ import {
         if (!(button instanceof HTMLButtonElement)) return;
         setPathFilterMode(button.dataset.pathFilter);
     });
+    const transfer = nfCalculatorLanguage.takeTransfer();
+    if (transfer) server.value = transfer.server;
     selectServer();
+    nfCalculatorLanguage.onTransfer(captureTransfer);
+    if (transfer) restoreTransfer(transfer);
 })();

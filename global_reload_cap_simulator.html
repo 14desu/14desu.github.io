@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-calculator-language="en">
 <head>
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -16,9 +16,13 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Navyfield Global server gunner and torpedo sailor reload cap estimator">
+    <meta name="description" content="Select a nation and a gunner or torpedo path to compare reload cap rates, repair speed and required veterans on the Global server.">
     <meta name="sailor-api-base" content="https://navyfield-simulator-api.14desu.workers.dev">
-    <title>Reload Cap Simulator</title>
+    <title>Navyfield Reload Cap Simulator</title>
+    <link rel="canonical" href="https://14desu.github.io/global_reload_cap_simulator.html">
+    <link rel="alternate" hreflang="en" href="https://14desu.github.io/global_reload_cap_simulator.html">
+    <link rel="alternate" hreflang="ko" href="https://14desu.github.io/global_reload_cap_simulator_ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://14desu.github.io/global_reload_cap_simulator.html">
     <link href="common/styles.css?v=20261018-1" rel="stylesheet">
     <link href="common/site.css?v=20261225-navbar" rel="stylesheet">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
@@ -54,7 +58,7 @@
                 <header class="cap-hero">
                     <div>
                         <h1><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="pageTitle">Reload Cap Simulator</span></h1>
-                        <p data-i18n="pageDescription">Compare gun and torpedo caps by current and delayed class-change level.</p>
+                        <p>Select a nation and a gunner or torpedo path to compare reload cap rates, repair speed and required veterans on the Global server.</p>
                     </div>
                     <span class="cap-server-badge"><i class="fa-solid fa-globe"></i> <span data-i18n="serverFixed">Global server fixed</span></span>
                 </header>
@@ -63,8 +67,8 @@
                     <div class="card-header cap-setup-header">
                         <span data-i18n="setupTitle">Sailor setup</span>
                         <div id="cap-language-switch" class="btn-group cap-language-switch" role="group" aria-label="Display language">
-                            <button class="btn btn-outline-light" type="button" data-language="ko" aria-pressed="false">한국어</button>
-                            <button class="btn btn-outline-light active" type="button" data-language="en" aria-pressed="true">English</button>
+                            <a class="btn btn-outline-light" href="./global_reload_cap_simulator_ko.html" lang="ko" hreflang="ko" data-language="ko">한국어</a>
+                            <a class="btn btn-outline-light active" aria-current="page" href="./global_reload_cap_simulator.html" lang="en" hreflang="en" data-language="en">English</a>
                         </div>
                     </div>
                     <div class="card-body">
@@ -177,8 +181,8 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-<script src="./common/calculator-language.js?v=20261225-2"></script>
-<script src="./common/scripts.js"></script>
-<script type="module" src="./global_reload_cap_simulator.js?v=20261225-2"></script>
+<script src="./common/calculator-language.js?v=20261230-1"></script>
+<script src="./common/scripts.js?v=20261230-1"></script>
+<script type="module" src="./global_reload_cap_simulator.js?v=20261230-1"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-calculator-language="en">
 <head>
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -12,9 +12,13 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Navyfield Korea and Global server Sonar cap simulator">
+    <meta name="description" content="Select a server, nation and sonar sailor path to compare sonar range and cap attainment by level and class change timing.">
     <meta name="sailor-api-base" content="https://navyfield-simulator-api.14desu.workers.dev">
-    <title>Sonar Cap Simulator</title>
+    <title>Navyfield Sonar Cap Simulator</title>
+    <link rel="canonical" href="https://14desu.github.io/sonar_cap_simulator.html">
+    <link rel="alternate" hreflang="en" href="https://14desu.github.io/sonar_cap_simulator.html">
+    <link rel="alternate" hreflang="ko" href="https://14desu.github.io/sonar_cap_simulator_ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://14desu.github.io/sonar_cap_simulator.html">
     <link href="common/styles.css?v=20261018-1" rel="stylesheet">
     <link href="common/site.css?v=20261225-navbar" rel="stylesheet">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
@@ -41,11 +45,14 @@
     <div id="layoutSidenav_content">
         <main><div class="container-fluid px-3 cap-page">
             <header class="cap-hero">
-                <div><h1><i class="fa-solid fa-satellite-dish"></i> <span data-i18n="pageTitle">Sonar Cap Simulator</span></h1><p data-i18n="pageDescription">Compare sonar sailor range across current-level and delayed-class-change combinations on Korea and Global servers.</p></div>
+                <div><h1><i class="fa-solid fa-satellite-dish"></i> <span data-i18n="pageTitle">Sonar Cap Simulator</span></h1><p>Select a server, nation and sonar sailor path to compare sonar range and cap attainment by level and class change timing.</p></div>
                 <span class="cap-server-badge"><i class="fa-solid fa-earth-asia"></i> <span data-i18n="serverBadge">English · Global server</span></span>
             </header>
             <section class="card cap-card mb-3">
-                <div class="card-header cap-setup-header"><span data-i18n="setupTitle">Sailor setup</span><div id="cap-language-switch" class="btn-group cap-language-switch" role="group" aria-label="Display language"><button class="btn btn-outline-light" type="button" data-language="ko" aria-pressed="false">한국어</button><button class="btn btn-outline-light active" type="button" data-language="en" aria-pressed="true">English</button></div></div>
+                <div class="card-header cap-setup-header"><span data-i18n="setupTitle">Sailor setup</span><div id="cap-language-switch" class="btn-group cap-language-switch" role="group" aria-label="Display language">
+                            <a class="btn btn-outline-light" href="./sonar_cap_simulator_ko.html" lang="ko" hreflang="ko" data-language="ko">한국어</a>
+                            <a class="btn btn-outline-light active" aria-current="page" href="./sonar_cap_simulator.html" lang="en" hreflang="en" data-language="en">English</a>
+                        </div></div>
                 <div class="card-body">
                     <div class="cap-config-grid">
                         <div class="cap-field"><label for="server" data-i18n="server">Server</label><select id="server" class="form-select"><option value="korea">Korea server</option><option value="global">Global server</option></select></div>
@@ -80,8 +87,8 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-<script src="./common/calculator-language.js?v=20261225-2"></script>
-<script src="./common/scripts.js"></script>
-<script type="module" src="./sonar_cap_simulator.js?v=20261225-2"></script>
+<script src="./common/calculator-language.js?v=20261230-1"></script>
+<script src="./common/scripts.js?v=20261230-1"></script>
+<script type="module" src="./sonar_cap_simulator.js?v=20261230-1"></script>
 </body>
 </html>

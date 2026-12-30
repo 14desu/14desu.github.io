@@ -58,7 +58,7 @@ import {
             torpedoCapHelp: "어뢰캡은 가중어빌 760,800 기준입니다(45%형 일반 어뢰 발사관, 기뢰 제외).",
         },
     };
-    let selectedLanguage = nfCalculatorLanguage.current;
+    const selectedLanguage = nfCalculatorLanguage.current;
     const language = () => selectedLanguage;
     const t = () => TEXT[language()];
 
@@ -506,7 +506,7 @@ import {
         });
     }
 
-    function renderSelectedPath() {
+    function renderSelectedPath(savedStages) {
         const path = selectedPath();
         updateWeaponLabels();
         if (!path) {
@@ -519,7 +519,7 @@ import {
         }
         const sailorStageIndex = path.findIndex((stage) => /^sailor$/i.test(String(stage.name).trim())
             && Number(stage.requiredLevel) === 12);
-        lateStageSelections = path.map((stage, index) => index > sailorStageIndex);
+        lateStageSelections = savedStages?.length === path.length ? savedStages : path.map((stage, index) => index > sailorStageIndex);
         renderPathTable(path);
         renderClassChangeFlow(path);
 
@@ -1009,17 +1009,10 @@ import {
 
     function applyLanguage() {
         document.documentElement.lang = language();
-        document.title = t().pageTitle;
         document.querySelectorAll("[data-i18n]").forEach((element) => {
             const value = t()[element.dataset.i18n];
             if (typeof value === "string") element.textContent = value;
         });
-        document.querySelectorAll("#cap-language-switch [data-language]").forEach((button) => {
-            const active = button.dataset.language === language();
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-        el("#cap-language-switch").setAttribute("aria-label", t().displayLanguage);
         document.querySelector("[data-path-filter]")?.parentElement?.setAttribute("aria-label", language() === "ko" ? "전직 트리 필터" : "Class change path filter");
         document.querySelector("[data-veteran-preset]")?.parentElement?.setAttribute("aria-label", language() === "ko" ? "사관수 프리셋" : "Veteran count presets");
         el("#server").options[0].textContent = t().globalServer;
@@ -1056,11 +1049,28 @@ import {
         }
     }
 
-    function setLanguage(nextLanguage) {
-        if (!["ko", "en"].includes(nextLanguage) || nextLanguage === selectedLanguage) return;
-        nfCalculatorLanguage.select(nextLanguage);
-        selectedLanguage = nextLanguage;
-        applyLanguage();
+    const transfer = nfCalculatorLanguage.takeTransfer();
+    nfCalculatorLanguage.onTransfer(() => ({
+        nation: nationSelect.value, preset: presetSelect.value,
+        sailor: sailorTypeSelect.value, enhancement: enhancementSelect.value,
+        veterans: veteranCountInput.value, pathFilterMode, lateStageSelections,
+        columnSettings, lateLevels, showCellDetails,
+    }));
+    function restoreTransfer(saved) {
+        pathFilterMode = saved.pathFilterMode;
+        updatePathFilterButtons();
+        nationSelect.value = saved.nation;
+        renderPresets(false);
+        sailorTypeSelect.value = saved.sailor;
+        enhancementSelect.value = saved.enhancement;
+        veteranCountInput.value = saved.veterans;
+        updateVeteranPresetButtons();
+        columnSettings.splice(0, columnSettings.length, ...saved.columnSettings);
+        lateLevels.splice(0, lateLevels.length, ...saved.lateLevels);
+        showCellDetails = saved.showCellDetails;
+        presetSelect.value = saved.preset;
+        updatePresetCustomSelection();
+        renderSelectedPath(saved.lateStageSelections);
     }
 
     async function loadCatalog() {
@@ -1110,9 +1120,6 @@ import {
             renderMatrix();
         });
     });
-    document.querySelectorAll("#cap-language-switch [data-language]").forEach((button) => {
-        button.addEventListener("click", () => setLanguage(button.dataset.language));
-    });
     sailorTypeSelect.addEventListener("change", renderMatrix);
     enhancementSelect.addEventListener("change", renderMatrix);
     veteranCountInput.addEventListener("input", updateVeteranPresetButtons);
@@ -1124,5 +1131,7 @@ import {
     applyLanguage();
     updatePathFilterButtons();
     updateVeteranPresetButtons();
-    loadCatalog();
+    loadCatalog().then(() => {
+        if (transfer && sailorCatalog) restoreTransfer(transfer);
+    });
 })();
