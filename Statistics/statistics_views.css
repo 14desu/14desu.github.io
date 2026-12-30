@@ -1,3 +1,4 @@
+#player-search:placeholder-shown { background-color:#eaf5ff; }
 .ps-pages .nav-link { white-space:nowrap; padding:.65rem clamp(.45rem,2vw,1.1rem); font-weight:600; font-size:.9rem }
 html { scrollbar-gutter:stable }
 .ps-features .ps-score-value { display:block }

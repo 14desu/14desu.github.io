@@ -1,7 +1,7 @@
 .nf-player-statistics { background:#fff; color:#212529; }
 .ps-main { width:100%; }
 .ps-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:1rem; }
-.ps-header h2 { margin-bottom:.5rem; }
+.ps-header h1 { margin-bottom:.5rem; }
 .ps-header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
 .ps-scope-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin:1rem 0; }
 .ps-scope-toolbar .btn.active { color:#fff; background:#0d6efd; border-color:#0d6efd; }
@@ -101,5 +101,5 @@
 .nf-player-statistics [hidden] { display:none !important; }
 @media(min-width:1500px) { .ps-legend { grid-template-columns:repeat(8,1fr); } }
 @media(max-width:1100px) { .ps-chart-grid { grid-template-columns:1fr; } }
-@media(max-width:600px) { .ps-header { align-items:flex-start; flex-direction:column; } .ps-header h2 { font-size:1.5rem; } .ps-major-grid { grid-template-columns:repeat(2,1fr); } .ps-score-card { padding:.75rem; } .ps-identity { flex-direction:column; } .ps-legend { grid-template-columns:repeat(2,1fr); } .ps-sunk-grid { grid-template-columns:repeat(4,1fr); } .ps-detail-grid { grid-template-columns:repeat(2,1fr); } #player-search { font-size:.86rem; } .ps-chart-wrap canvas { height:300px; } .ps-chart-panel { padding:.75rem; } }
+@media(max-width:600px) { .ps-header { align-items:flex-start; flex-direction:column; } .ps-header h1 { font-size:1.5rem; } .ps-major-grid { grid-template-columns:repeat(2,1fr); } .ps-score-card { padding:.75rem; } .ps-identity { flex-direction:column; } .ps-legend { grid-template-columns:repeat(2,1fr); } .ps-sunk-grid { grid-template-columns:repeat(4,1fr); } .ps-detail-grid { grid-template-columns:repeat(2,1fr); } #player-search { font-size:.86rem; } .ps-chart-wrap canvas { height:300px; } .ps-chart-panel { padding:.75rem; } }
 @media(max-width:600px) { .ps-score-grid { gap:.5rem; } .ps-score-card { padding:.5rem; } .ps-score-value { font-size:1.4rem; } .ps-score-card .ps-tier { white-space:normal; font-size:.65rem; padding:2px 4px; } }

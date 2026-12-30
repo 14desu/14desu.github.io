@@ -1,6 +1,6 @@
-import { initializeShell, loadStatistics, getRatingMode, setRatingMode, modePlayer, tr, setLanguage,
-    translatePage, escapeHtml as esc, number as n, normalize, searchHref, tierBadge, tierFor }
-    from './players_statistics_core.js?v=20261220-1';
+import { initializeShell, loadStatistics, getRatingMode, setRatingMode, modePlayer, tr, setupLanguageTransfer, restoreChartControls,
+    updateLanguageLinks, escapeHtml as esc, number as n, normalize, searchHref, tierBadge, tierFor }
+    from './players_statistics_core.js?v=20261230-2';
 
 const byId = id => document.getElementById(id);
 const view = document.body.dataset.view;
@@ -10,6 +10,8 @@ const retry = byId('retry');
 let data, updateReference;
 let page = 0, query = '', sort = 'xRating', descending = true;
 const size = 50;
+const transfer = setupLanguageTransfer(() => ({ page, query, sort, descending }));
+if (transfer) ({ page, query, sort, descending } = transfer);
 const panel = (title, body) => `<section class="card sailor-card ps-panel"><h3 class="card-header">${title}</h3><div class="card-body">${body}</div></section>`;
 const cards = items => `<div class="ps-features">${items.map(([title,value,detail]) =>
     `<article class="ps-score-card"><span class="ps-score-label">${title}</span><strong class="ps-score-value">${value}</strong><small>${detail}</small></article>`).join('')}</div>`;
@@ -129,7 +131,7 @@ function leaderboard(rated) {
 }
 
 function render() {
-    translatePage();
+    updateLanguageLinks();
     const mode = getRatingMode();
     for (const link of document.querySelectorAll('.ps-pages a')) link.search = mode === 'recent' ? '?mode=recent' : '';
     for (const button of document.querySelectorAll('[data-rating-mode]')) {
@@ -152,10 +154,6 @@ function render() {
     else leaderboard(rated);
 }
 
-for (const button of document.querySelectorAll('[data-language]')) button.onclick = () => {
-    setLanguage(button.dataset.language);
-    render();
-};
 for (const button of document.querySelectorAll('[data-rating-mode]')) button.onclick = () => {
     setRatingMode(button.dataset.ratingMode);
     history.replaceState(null,'',location.pathname + (getRatingMode() === 'recent' ? '?mode=recent' : ''));
@@ -168,13 +166,14 @@ async function start() {
     retry.hidden = true;
     render();
     try {
-        if (view === 'reference') ({updateReference} = await import('./players_statistics_reference.js?v=20261220-1'));
+        if (view === 'reference') ({updateReference} = await import('./players_statistics_reference.js?v=20261230-2'));
         data = await loadStatistics();
     } catch (error) {
         console.error(error);
         retry.hidden = false;
     }
     render();
+    if (data) restoreChartControls(transfer);
 }
 initializeShell();
 retry.onclick = start;

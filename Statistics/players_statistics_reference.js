@@ -1,5 +1,5 @@
 import { escapeHtml as esc, legend, tr, modePlayer, recentReason,
-    number as n, searchHref, tierBadge, tierFor } from "./players_statistics_core.js?v=20261220-1";
+    number as n, searchHref, tierBadge, tierFor } from "./players_statistics_core.js?v=20261230-2";
 let data, rated = [], allRated = [], selected = null, charts = [];
 
 function rawStatistic(metric, player) {
@@ -57,7 +57,7 @@ class ReferenceChart {
     get log() { return this.kind === 'sunk' && document.getElementById('sunk-log').checked; }
     transform(value) { return this.log ? Math.log1p(value) : value; }
     tierValue(player) { return this.kind === 'win-sunk' ? player.rating.xRating : this.battleMetric ? this.y(player) : this.x(player); }
-    get xLabel() { return this.battleMetric ? 'Battles' : this.kind === 'win' || this.kind === 'win-sunk' ? 'xWin' : 'xSunk'; }
+    get xLabel() { return this.battleMetric ? tr('전투 수', 'Battles') : this.kind === 'win' || this.kind === 'win-sunk' ? 'xWin' : 'xSunk'; }
     get yLabel() {
         if (this.battleMetric) return this.battleMetric;
         if (this.kind === 'win-sunk') return 'xSunk';
@@ -82,7 +82,7 @@ class ReferenceChart {
         }
         if (this.battleMetric) {
             const raw = rawStatistic(this.battleMetric, player);
-            this.info.innerHTML = `<a href="${searchHref('account', player.account)}">${esc(player.account)}</a> · Battles <strong>${n(player.battles)}</strong> · ${this.battleMetric} <strong>${n(this.y(player), 2)}</strong>${raw ? ` · ${raw}` : ''}<br>${tierBadge(this.y(player), data.tiers)}`;
+            this.info.innerHTML = `<a href="${searchHref('account', player.account)}">${esc(player.account)}</a> · ${tr('전투 수', 'Battles')} <strong>${n(player.battles)}</strong> · ${this.battleMetric} <strong>${n(this.y(player), 2)}</strong>${raw ? ` · ${raw}` : ''}<br>${tierBadge(this.y(player), data.tiers)}`;
             this.slider.value = String(player.battles);
             return;
         }
@@ -227,7 +227,7 @@ export function updateReference(payload, player = null, group = null, mode = 'ov
     rated = group ? group.members.map(item => modePlayer(item, mode)).filter(player => player.rating) : allRated;
     selected = player ? modePlayer(player, mode) : null;
     document.getElementById('reference-status').textContent = tr(
-        `${scope.label} · ${scope.from ? `${scope.from} → ` : ''}${scope.to} · ${group ? `${group.type === 'fleet' ? 'Fleet' : 'Squadron'} ${group.name} · 소속 계정만 표시 · ` : ''}${data.minBattles}전 이상 ${n(rated.length)}개 계정`,
+        `${mode === 'recent' ? '최근' : '전체'} · ${scope.from ? `${scope.from} → ` : ''}${scope.to} · ${group ? `${group.type === 'fleet' ? '함대' : '전대'} ${group.name} · 소속 계정만 표시 · ` : ''}${data.minBattles}전 이상 ${n(rated.length)}개 계정`,
         `${scope.label} · ${scope.from ? `${scope.from} → ` : ''}${scope.to} · ${group ? `${group.type === 'fleet' ? 'Fleet' : 'Squadron'} ${group.name} · members only · ` : ''}${n(rated.length)} accounts with ${data.minBattles}+ battles`);
     document.getElementById('rating-legend').innerHTML = legend(data.tiers);
     const selectedElement = document.getElementById('selected-player');

@@ -1,12 +1,7 @@
 export const CATALOG_VERSION = "20261220-1";
 export const API_URL = `https://navyfield-simulator-api.14desu.workers.dev/catalog/global_player_statistics.json?v=${CATALOG_VERSION}`;
 let pending;
-const preferredLanguage = globalThis.navigator?.languages?.[0] || globalThis.navigator?.language || '';
-let language = /^ko(?:-|$)/i.test(String(preferredLanguage).trim()) ? 'ko' : 'en';
-try {
-    const saved = globalThis.localStorage?.getItem('nfPlayersLanguage');
-    if (saved === 'ko' || saved === 'en') language = saved;
-} catch { /* Use browser language when storage is unavailable. */ }
+const language = globalThis.nfSiteLanguage?.current || 'en';
 export const getLanguage = () => language;
 export const tr = (ko, en) => language === 'en' ? en : ko;
 let ratingMode = new URLSearchParams(globalThis.location?.search || '').get('mode') === 'recent' ? 'recent' : 'overall';
@@ -23,18 +18,33 @@ export function recentReason(status, minimum) {
         : status === 'no_battles' ? tr('비교 기간에 증가한 전투가 없습니다.', 'No additional battles in this period.')
         : tr(`기간 내 ${minimum}전 이상부터 산정합니다.`, `Requires ${minimum}+ battles in this period.`);
 }
-export function setLanguage(value) {
-    language = value === 'en' ? 'en' : 'ko';
-    try { globalThis.localStorage?.setItem('nfPlayersLanguage', language); } catch { /* Keep the session preference. */ }
+// Keep deep links usable even when the visitor opens a language link in a new tab.
+export function updateLanguageLinks() {
+    for (const link of document.querySelectorAll('a[data-language]')) {
+        link.search = location.search;
+        link.hash = location.hash;
+    }
 }
-export function translatePage() {
-    document.documentElement.lang = language;
-    for (const element of document.querySelectorAll('[data-ko][data-en]')) element.textContent = element.dataset[language];
-    for (const element of document.querySelectorAll('[data-placeholder-ko]')) element.placeholder = element.dataset[language === 'en' ? 'placeholderEn' : 'placeholderKo'];
-    for (const element of document.querySelectorAll('[data-aria-ko]')) element.setAttribute('aria-label', element.dataset[language === 'en' ? 'ariaEn' : 'ariaKo']);
-    for (const button of document.querySelectorAll('[data-language]')) {
-        button.classList.toggle('active', button.dataset.language === language);
-        button.setAttribute('aria-pressed', String(button.dataset.language === language));
+
+export function setupLanguageTransfer(capture) {
+    updateLanguageLinks();
+    window.addEventListener('hashchange', updateLanguageLinks);
+    nfSiteLanguage.onTransfer(() => ({
+        ...capture(),
+        chartControls: [...document.querySelectorAll('.ps-chart-panel input, .ps-chart-panel select')]
+            .filter(field => field.id)
+            .map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]),
+    }));
+    return nfSiteLanguage.takeTransfer();
+}
+
+export function restoreChartControls(saved) {
+    for (const [id, value] of saved?.chartControls || []) {
+        const field = document.getElementById(id);
+        if (!field?.closest('.ps-chart-panel')) continue;
+        if (field.type === 'checkbox') field.checked = value;
+        else field.value = value;
+        field.dispatchEvent(new Event(field.type === 'range' ? 'input' : 'change'));
     }
 }
 
@@ -61,7 +71,7 @@ export function searchHref(type, value, fleet) {
     const query = new URLSearchParams({ type, q: value });
     if (ratingMode === 'recent') query.set('mode', 'recent');
     if (type === "squadron") query.set("fleet", fleet ?? "");
-    return `global_player_statistics.html?${query}`;
+    return `global_player_statistics${language === 'ko' ? '_ko' : ''}.html?${query}`;
 }
 
 export function buildSearchIndex(players) {
@@ -112,7 +122,7 @@ export function legend(tiers) {
 }
 
 export async function initializeShell() {
-    const stylesheetUrl = new URL('./players_statistics.css?v=20261220-1', import.meta.url);
+    const stylesheetUrl = new URL('./players_statistics.css?v=20261230-2', import.meta.url);
     let stylesheet = [...document.querySelectorAll('link[rel="stylesheet"]')]
         .find(link => new URL(link.href).pathname === stylesheetUrl.pathname);
     if (!stylesheet) {

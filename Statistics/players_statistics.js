@@ -1,24 +1,27 @@
 import { buildSearchIndex, colorScale, escapeHtml as esc, initializeShell, loadStatistics,
-    normalize, number as n, searchEntries, searchHref, tierBadge, tierFor, tr, setLanguage, translatePage,
-    getRatingMode, setRatingMode, modePlayer, recentReason } from "./players_statistics_core.js?v=20261220-1";
-import { updateReference } from "./players_statistics_reference.js?v=20261220-1";
+    normalize, number as n, searchEntries, searchHref, tierBadge, tierFor, tr, setupLanguageTransfer, updateLanguageLinks, restoreChartControls,
+    getRatingMode, setRatingMode, modePlayer, recentReason } from "./players_statistics_core.js?v=20261230-2";
+import { updateReference } from "./players_statistics_reference.js?v=20261230-2";
 
+const defaultTitle = document.title;
 const input = document.getElementById("player-search");
 const suggestions = document.getElementById("search-suggestions");
 const result = document.getElementById("search-result");
 const status = document.getElementById("data-status");
 let data, entries = [], matches = [], active = -1, currentGroup = null, selection = null;
 let sortKey = "xRating", sortDirection = -1;
-const typeLabels = { account: "Account", fleet: "Fleet", squadron: "Squadron" };
+const typeLabels = { account: tr('계정', 'Account'), fleet: tr('함대', 'Fleet'), squadron: tr('전대', 'Squadron') };
 
-translatePage();
+const transfer = setupLanguageTransfer(() => ({ draft: input.value, sortKey, sortDirection }));
+if (transfer) ({ sortKey, sortDirection } = transfer);
 initializeShell();
 
 function scopeDescription(mode = getRatingMode()) {
     const scope = data.modes[mode];
-    return `${scope.label} · ${scope.from ? `${scope.from} → ` : ''}${scope.to} · ${tr(`${scope.minBattles}전 이상`, `${scope.minBattles}+ battles`)}`;
+    return `${tr(mode === 'recent' ? '최근' : '전체', scope.label)} · ${scope.from ? `${scope.from} → ` : ''}${scope.to} · ${tr(`${scope.minBattles}전 이상`, `${scope.minBattles}+ battles`)}`;
 }
 function updateModeControls() {
+    updateLanguageLinks();
     for (const link of document.querySelectorAll('.ps-pages a')) link.search = getRatingMode() === 'recent' ? '?mode=recent' : '';
     for (const button of document.querySelectorAll('[data-rating-mode]')) {
         const active = button.dataset.ratingMode === getRatingMode();
@@ -64,6 +67,7 @@ function setActive(index) {
 function navigate(entry) {
     const href = searchHref(entry.type, entry.name, entry.fleet);
     history.pushState(null, "", href);
+    updateLanguageLinks();
     input.value = entry.name;
     closeSuggestions();
     renderSelection(entry);
@@ -89,7 +93,7 @@ function renderFromUrl() {
     } else {
         result.innerHTML = `<section class="card sailor-card ps-panel"><div class="card-body ps-empty"><h3>${tr('이름으로 전적을 찾아보세요.', 'Find an account, fleet or squadron.')}</h3><p class="ps-muted">${tr(`${n(data.accountCount)}개 계정의 공식 전적 · ${n(data.ratedAccountCount)}개 계정의 레이팅`, `${n(data.accountCount)} official account records · ${n(data.ratedAccountCount)} rated accounts`)}</p><div class="ps-quick-links">${[["account", "fv304"], ["account", "la2gajaltmot"], ["fleet", "TEAM PRO BOTS"]].map(([type, name]) => `<a class="btn btn-outline-secondary btn-sm ps-button" href="${searchHref(type, name)}">${esc(name)}</a>`).join("")}</div></div></section>`;
     }
-    document.title = tr('전적 검색 · NF Player Statistics', 'Player Statistics · Navyfield');
+    document.title = defaultTitle;
 }
 
 function entityLink(type, name, fleet) {
@@ -107,8 +111,8 @@ function renderPlayer(player) {
     currentGroup = null;
     const rating = player.rating;
     const officialUrl = player.officialId ? `https://www.navyfield.com/Community/Ranking/View.aspx?category=1&server=1&num=${player.officialId}` : data.sources.official;
-    result.innerHTML = `<section class="card sailor-card ps-panel"><div class="card-header">Overall · ${tr('계정 전적 / Account Statistics', 'Account Statistics')}</div><div class="card-body">
-        <div class="ps-identity"><div><p class="ps-eyebrow">${tr('공식 순위', 'Official rank')} #${n(player.rank)}</p><h2>${esc(player.account)}</h2><p class="ps-muted">Fleet ${entityLink('fleet', player.fleet)} &nbsp;·&nbsp; Squadron ${entityLink('squadron', player.squadron, player.fleet)}</p></div><a class="btn btn-outline-secondary btn-sm ps-button" href="#rating-reference">${tr('그래프에서 내 위치 보기 ↓', 'View position in charts ↓')}</a></div>
+    result.innerHTML = `<section class="card sailor-card ps-panel"><div class="card-header">${tr('전체 계정 전적', 'Overall · Account Statistics')}</div><div class="card-body">
+        <div class="ps-identity"><div><p class="ps-eyebrow">${tr('공식 순위', 'Official rank')} #${n(player.rank)}</p><h2>${esc(player.account)}</h2><p class="ps-muted">${typeLabels.fleet} ${entityLink('fleet', player.fleet)} &nbsp;·&nbsp; ${typeLabels.squadron} ${entityLink('squadron', player.squadron, player.fleet)}</p></div><a class="btn btn-outline-secondary btn-sm ps-button" href="#rating-reference">${tr('그래프에서 내 위치 보기 ↓', 'View position in charts ↓')}</a></div>
         <div class="ps-score-grid">${scoreCard('xRating', rating?.xRating, rating?.xRating, rating ? tr(`상위 약 ${n(100 - rating.xRating, 2)}% · 종합 백분위`, `Top ~${n(100 - rating.xRating, 2)}% · overall percentile`) : tr(`${data.minBattles}전 이상부터 산정`, `Requires ${data.minBattles}+ battles`), true)}
             ${scoreCard('xWin', rating?.xWin, rating?.xWin, tr('승률의 백분위', 'Win rate percentile'))}
             ${scoreCard('xSunk', rating?.xSunk, rating?.xSunk, tr('평균 CV+BB+SS 격침의 백분위', 'Average CV+BB+SS sunk percentile'))}</div>
@@ -128,7 +132,7 @@ function renderPlayer(player) {
 
 function renderRecent(player) {
     const stats = player.recent, scope = data.modes.recent, rating = stats.rating;
-    return `<section id="recent-statistics" class="card sailor-card ps-panel"><h3 class="card-header">Recent · ${tr('기간 전적', 'Period statistics')}</h3><div class="card-body">
+    return `<section id="recent-statistics" class="card sailor-card ps-panel"><h3 class="card-header">${tr('최근 전적', 'Recent · Period statistics')}</h3><div class="card-body">
         <p class="ps-muted">${esc(scopeDescription('recent'))}</p>
         <div class="ps-score-grid">${scoreCard('xRating', rating?.xRating, rating?.xRating, tr('최근 종합 백분위', 'Recent overall percentile'), true)}
         ${scoreCard('xWin', rating?.xWin, rating?.xWin, tr('최근 승률 백분위', 'Recent win rate percentile'))}
@@ -138,12 +142,12 @@ function renderRecent(player) {
         <div><dt>${tr('전투 수 · Battles', 'Battles')}</dt><dd>${n(stats.battles)}</dd><small>${tr('기간 내 증가 전투', 'Additional battles in period')}</small></div>
         <div><dt>${tr('평균 주요함급 격침', 'Average major ships sunk')}</dt><dd>${n(stats.avgSunk, 3)}</dd><small>CV+BB+SS · ${tr('격침수/판', 'sunk/battle')}</small></div>
         <div><dt>${tr('기간 주요함급 격침', 'Major ships sunk in period')}</dt><dd>${n(stats.majorSunk)}</dd><small>CV+BB+SS</small></div></dl>
-        <p class="ps-muted mb-0">${tr('Overall과 Recent는 각각의 평가 대상 안에서 백분위를 계산합니다.', 'Overall and Recent percentiles are calculated within their respective eligible cohorts.')}</p></div></section>`;
+        <p class="ps-muted mb-0">${tr('전체와 최근 전적은 각각의 평가 대상 안에서 백분위를 계산합니다.', 'Overall and Recent percentiles are calculated within their respective eligible cohorts.')}</p></div></section>`;
 }
 
 const columns = [
-    ['account', 'Account'], ['fleet', 'Fleet'], ['squadron', 'Squadron'], ['battles', 'Battles'], ['winRate', 'WinRate'],
-    ['avgSunk', 'AvgSunk'], ['xRating', 'xRating'], ['xWin', 'xWin'], ['xSunk', 'xSunk'], ['lastConnected', 'Last connected']
+    ['account', typeLabels.account], ['fleet', typeLabels.fleet], ['squadron', typeLabels.squadron], ['battles', tr('전투 수', 'Battles')], ['winRate', tr('승률', 'WinRate')],
+    ['avgSunk', tr('평균 격침', 'AvgSunk')], ['xRating', 'xRating'], ['xWin', 'xWin'], ['xSunk', 'xSunk'], ['lastConnected', tr('최종 접속', 'Last connected')]
 ];
 function sortValue(player, key) {
     return ['xWin','xSunk','Rating','xRating'].includes(key) ? player.rating?.[key] ?? null : player[key];
@@ -223,17 +227,6 @@ document.addEventListener('click', event => {
         if (selection) renderSelection(selection); else renderFromUrl();
         return;
     }
-    const button = event.target.closest('[data-language]');
-    if (button) {
-        setLanguage(button.dataset.language); translatePage(); closeSuggestions(); updateStatus();
-        if (!data) return;
-        if (selection) {
-            if (selection.type === 'account') renderPlayer(selection.members[0]); else renderGroup(selection);
-            refreshReference();
-        } else renderFromUrl();
-        updateModeControls();
-        return;
-    }
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href]');
     if (!link || link.target) return;
@@ -249,7 +242,7 @@ window.addEventListener('nf-select-account', event => {
 
 function updateStatus() {
     if (data) status.textContent = tr(
-        `${data.server} · 공식 갱신일 ${data.issueDate} · ${n(data.accountCount)}개 Account · Overall ${n(data.ratedAccountCount)}개 (${data.minBattles}전 이상) · Recent ${n(data.modes.recent.ratedAccountCount)}개 (${data.modes.recent.minBattles}전 이상)`,
+        `${data.server} · 공식 갱신일 ${data.issueDate} · ${n(data.accountCount)}개 계정 · 전체 ${n(data.ratedAccountCount)}개 (${data.minBattles}전 이상) · 최근 ${n(data.modes.recent.ratedAccountCount)}개 (${data.modes.recent.minBattles}전 이상)`,
         `${data.server} · Issue date ${data.issueDate} · ${n(data.accountCount)} accounts · Overall ${n(data.ratedAccountCount)} (${data.minBattles}+ battles) · Recent ${n(data.modes.recent.ratedAccountCount)} (${data.modes.recent.minBattles}+ battles)`);
     else status.textContent = document.getElementById('retry-data').hidden
         ? tr('공식 전적과 레이팅 데이터를 불러오는 중입니다.', 'Loading official statistics and ratings…')
@@ -268,6 +261,10 @@ async function start() {
         input.disabled = false;
         document.getElementById('search-submit').disabled = false;
         renderFromUrl();
+        if (transfer) {
+            input.value = transfer.draft;
+            restoreChartControls(transfer);
+        }
     } catch (error) {
         console.error('Unable to initialize player statistics:', error);
         status.classList.add('ps-error');

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko" data-page-language="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>전적 순위표 · NavyFIELD</title>
+    <meta name="description" content="네이비필드 글로벌 서버의 계정, 함대, 전대로 순위표를 검색하고 레이팅, 승률, 전투 수에 따라 전체 및 최근 순위를 비교하세요.">
+    <link rel="canonical" href="https://14desu.github.io/Statistics/leaderboard_ko.html">
+    <link rel="alternate" hreflang="en" href="https://14desu.github.io/Statistics/leaderboard.html">
+    <link rel="alternate" hreflang="ko" href="https://14desu.github.io/Statistics/leaderboard_ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://14desu.github.io/Statistics/leaderboard.html">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6857135903814462" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="../common/styles.css?v=20261018-1">
+    <link rel="stylesheet" href="../common/site.css?v=20261225-navbar">
+    <link rel="stylesheet" href="../common/calculators.css?v=20261018-1">
+    <link rel="stylesheet" href="./players_statistics.css?v=20261230-2">
+    <link rel="stylesheet" href="./statistics_views.css?v=20261224-2">
+    <link rel="stylesheet" href="../common/mobile.css?v=20261224-1">
+</head>
+<body data-view="leaderboard" class="sb-nav-fixed nf-tool-page nf-player-statistics">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <a class="navbar-brand ps-3 brand-bilingual" href="../index.html"><span class="brand-en" lang="en">Navyfield Simulator</span><span class="brand-ko" lang="ko">네이비필드 수병계산기</span></a>
+        <button id="sidebarToggle" class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" type="button" aria-label="메뉴 열기 또는 닫기"><svg class="sidebar-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+        <ul id="navbar" class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4"></ul>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav"><nav id="sidenavAccordion" class="sb-sidenav accordion sb-sidenav-light"></nav></div>
+        <div id="layoutSidenav_content"><main class="container-fluid px-3 py-3 ps-main">
+            <header class="ps-header">
+                <h1 class="mt-2 h2"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> 전적 순위표</h1>
+                <div class="ps-header-actions"><div class="btn-group btn-group-sm" role="group" aria-label="표시 언어">
+                    <a class="btn btn-outline-primary" data-language="en" lang="en" hreflang="en" href="leaderboard.html">English</a>
+                    <a class="btn btn-outline-primary active" aria-current="page" data-language="ko" lang="ko" hreflang="ko" href="leaderboard_ko.html">한국어</a>
+                </div></div>
+            </header>
+            <p class="ps-muted">네이비필드 글로벌 서버의 계정, 함대, 전대로 순위표를 검색하고 레이팅, 승률, 전투 수에 따라 전체 및 최근 순위를 비교하세요.</p>
+            <nav class="nav nav-tabs mb-3 ps-pages" aria-label="전적 통계">
+                <a class="nav-link" href="global_player_statistics_ko.html">전적 검색</a>
+                <a class="nav-link" href="reference_ko.html">레이팅 기준</a>
+                <a class="nav-link" href="server_stats_ko.html">서버 통계</a>
+                <a class="nav-link active" aria-current="page" href="leaderboard_ko.html">순위표</a>
+            </nav>
+            <div class="ps-scope-toolbar"><span>표·그래프 기준</span><div class="btn-group btn-group-sm" role="group" aria-label="레이팅 기준 기간"><button class="btn btn-outline-primary active" type="button" data-rating-mode="overall" aria-pressed="true">전체</button><button class="btn btn-outline-primary" type="button" data-rating-mode="recent" aria-pressed="false">최근</button></div><span id="rating-scope-status" class="ps-muted" aria-live="polite"></span></div>
+            <div id="view-status" role="status" class="ps-muted"></div>
+            <button id="retry" class="btn btn-outline-secondary" hidden>다시 불러오기</button>
+            <div id="view-content"></div>
+        </main><footer class="py-4 bg-light mt-auto"><div class="container-fluid px-4 small text-muted">provided by g_dori · Navyfield Player Statistics &amp; Rating</div></footer></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" defer crossorigin="anonymous"></script>
+    <script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" defer crossorigin="anonymous"></script>
+    <script src="../common/site-language.js?v=20261230-2" defer></script>
+    <script src="../common/scripts.js?v=20261230-2" defer></script>
+    <script type="module" src="./statistics_views.js?v=20261230-2"></script>
+</body>
+</html>
