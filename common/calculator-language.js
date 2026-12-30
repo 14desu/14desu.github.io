@@ -8,6 +8,38 @@
         if (saved === "ko" || saved === "en") current = saved;
     } catch { /* Private browsing can block storage. */ }
 
+    const pageLanguage = document.documentElement.dataset.calculatorLanguage;
+    if (pageLanguage) current = pageLanguage;
+
+    // A transfer is consumed once, in the same tab, after following a language link.
+    const transferKey = "nfCalculatorTransfer.v1";
+    function onTransfer(capture) {
+        for (const link of document.querySelectorAll("a[data-language]")) {
+            link.addEventListener("click", event => {
+                if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                try { localStorage.setItem(key, link.dataset.language); } catch { /* Storage is optional. */ }
+                if (link.dataset.language === pageLanguage) {
+                    event.preventDefault();
+                    return;
+                }
+                try {
+                    sessionStorage.setItem(transferKey, JSON.stringify({
+                        target: link.pathname, time: Date.now(), state: capture(),
+                    }));
+                } catch { /* Keep the link usable even if storage is blocked or full. */ }
+            });
+        }
+    }
+    function takeTransfer() {
+        try {
+            const raw = sessionStorage.getItem(transferKey);
+            sessionStorage.removeItem(transferKey);
+            const saved = JSON.parse(raw);
+            if (saved?.target === location.pathname && Date.now() - saved.time < 120000) return saved.state;
+        } catch { /* Start with defaults. */ }
+        return null;
+    }
+
     function render() {
         document.documentElement.lang = current;
         for (const node of document.querySelectorAll("[data-nf-ko]")) {
@@ -37,7 +69,7 @@
     function nationName(language, id, fallback) {
         return nationNames[language]?.[Number(id)] || fallback;
     }
-    window.nfCalculatorLanguage = { browser, nationName, get current() { return current; }, select };
+    window.nfCalculatorLanguage = { browser, nationName, onTransfer, takeTransfer, get current() { return current; }, select };
     render();
     for (const button of document.querySelectorAll("[data-calc-language]")) {
         button.addEventListener("click", () => {
