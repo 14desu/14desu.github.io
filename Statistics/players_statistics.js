@@ -91,20 +91,70 @@ function renderFromUrl() {
         result.innerHTML = `<section class="card sailor-card ps-panel"><div class="card-body ps-empty"><h3>${candidates.length > 1 ? tr('같은 이름의 전대가 여러 함대에 있습니다.', 'Several fleets have a squadron with this name.') : tr('검색 결과가 없습니다.', 'No results found.')}</h3><p class="ps-muted">${tr('자동완성에서 원하는 계정·함대·전대를 선택하세요.', 'Choose an account, fleet or squadron from the suggestions.')}</p></div></section>`;
         showSuggestions();
     } else {
-        result.innerHTML = `<section class="card sailor-card ps-panel"><div class="card-body ps-empty"><h3>${tr('이름으로 전적을 찾아보세요.', 'Find an account, fleet or squadron.')}</h3><p class="ps-muted">${tr(`${n(data.accountCount)}개 계정의 공식 전적 · ${n(data.ratedAccountCount)}개 계정의 레이팅`, `${n(data.accountCount)} official account records · ${n(data.ratedAccountCount)} rated accounts`)}</p><div class="ps-quick-links">${[["account", "fv304"], ["account", "la2gajaltmot"], ["fleet", "TEAM PRO BOTS"]].map(([type, name]) => `<a class="btn btn-outline-secondary btn-sm ps-button" href="${searchHref(type, name)}">${esc(name)}</a>`).join("")}</div></div></section>`;
+        result.innerHTML = ratingOverview();
     }
     document.title = defaultTitle;
+}
+
+const metrics = ['xRating', 'xWin', 'xSunk'];
+const rankings = new Map();
+
+function metricRanks(mode, metric) {
+    const key = mode + metric;
+    if (rankings.has(key)) return rankings.get(key);
+    const rows = data.players.map(player => ({
+        account: player.account,
+        score: (mode === 'recent' ? player.recent : player)?.rating?.[metric]
+    })).filter(row => Number.isFinite(row.score))
+        .sort((a, b) => b.score - a.score || a.account.localeCompare(b.account));
+    const byScore = new Map(), leaders = [];
+    rows.forEach(({ account, score }, index) => {
+        if (!byScore.has(score)) byScore.set(score, index + 1);
+        const rank = byScore.get(score);
+        if (rank <= 5) leaders.push({ account, score, rank });
+    });
+    const result = { byScore, leaders, count: rows.length };
+    rankings.set(key, result);
+    return result;
+}
+
+function ratingOverview() {
+    const mode = getRatingMode();
+    return `<section class="card sailor-card ps-panel">
+        <h3 class="card-header">${tr('NF 레이팅이란?', 'How NF ratings work')}</h3>
+        <div class="card-body">
+            <p>${tr('NF 레이팅은 네이비필드 공식 랭킹(Official Ranking)의 전적 데이터를 통계적으로 분석해 각 계정의 상대적인 전투 성과를 보여줍니다.',
+                'NF ratings use statistical analysis of battle records from NavyFIELD’s Official Ranking to show how each account performs relative to other eligible accounts.')}</p>
+            <ul class="list-unstyled mb-2">
+                <li class="mb-1"><strong>xWin</strong> — ${tr('승률의 백분위', 'Win rate percentile')}</li>
+                <li class="mb-1"><strong>xSunk</strong> — ${tr('전투당 평균 항공모함(CV)·전함(BB)·잠수함(SS) 격침 수의 백분위', 'Percentile of the average number of carriers (CV), battleships (BB) and submarines (SS) sunk per battle')}</li>
+                <li><strong>xRating</strong> — ${tr('xWin과 xSunk의 평균을 다시 백분위로 환산한 종합 점수', 'Percentile of the average of xWin and xSunk')}</li>
+            </ul>
+            <p class="ps-muted">${tr('예를 들어 xRating이 90이면 해당 기간 평가 대상 중 상위 약 10%에 해당합니다.', 'For example, an xRating of 90 places you in roughly the top 10% of rated accounts for the selected period.')}</p>
+            <h4 class="h6">${tr('지표별 상위 5위', 'Top 5 by metric')} · ${esc(scopeDescription())}</h4>
+            <div class="ps-score-grid ps-leaders">${metrics.map(metric => {
+                const { leaders } = metricRanks(mode, metric);
+                return `<section class="ps-score-card"><h5 class="h6">${metric}</h5>
+                    ${leaders.map(({ rank, account, score }) => `<div class="ps-leader">
+                        <strong>#${rank}</strong><a href="${searchHref('account', account)}">${esc(account)}</a><span>${n(score, 2)}</span>
+                    </div>`).join('') || tr('산정 대상 없음', 'No rated accounts')}</section>`;
+            }).join('')}</div>
+        </div></section>`;
 }
 
 function entityLink(type, name, fleet) {
     return name ? `<a href="${esc(searchHref(type, name, fleet))}">${esc(name)}</a>` : tr('없음', 'None');
 }
 
-function scoreCard(label, value, percentile, description, primary = false) {
-    const tier = tierFor(percentile, data.tiers);
+function scoreCard(label, value, mode, description) {
+    const primary = label === 'xRating';
+    const ranks = value == null ? null : metricRanks(mode, label);
+    const rank = ranks?.byScore.get(value);
+    const tier = tierFor(value, data.tiers);
     return `<div class="ps-score-card${primary ? ' ps-primary-score' : ''}" style="--tier:${tier?.color || '#b9c5d0'}"><div class="ps-score-label">${label}</div>
-        <div class="ps-score-value">${value == null ? '—' : n(value, 2)}</div>${tierBadge(percentile, data.tiers)}
-        ${percentile == null ? '' : colorScale(data.tiers, percentile, label === 'Rating' ? 'xRating' : label)}<small>${description}</small></div>`;
+        ${rank ? `<small>${tr(`${n(ranks.count)}명 중 ${n(rank)}위`, `Rank #${n(rank)} of ${n(ranks.count)}`)}</small>` : ''}
+        <div class="ps-score-value">${value == null ? '—' : n(value, 2)}</div>${tierBadge(value, data.tiers)}
+        ${value == null ? '' : colorScale(data.tiers, value, label)}<small>${description}</small></div>`;
 }
 
 function renderPlayer(player) {
@@ -113,9 +163,9 @@ function renderPlayer(player) {
     const officialUrl = player.officialId ? `https://www.navyfield.com/Community/Ranking/View.aspx?category=1&server=1&num=${player.officialId}` : data.sources.official;
     result.innerHTML = `<section class="card sailor-card ps-panel"><div class="card-header">${tr('전체 계정 전적', 'Overall · Account Statistics')}</div><div class="card-body">
         <div class="ps-identity"><div><p class="ps-eyebrow">${tr('공식 순위', 'Official rank')} #${n(player.rank)}</p><h2>${esc(player.account)}</h2><p class="ps-muted">${typeLabels.fleet} ${entityLink('fleet', player.fleet)} &nbsp;·&nbsp; ${typeLabels.squadron} ${entityLink('squadron', player.squadron, player.fleet)}</p></div><a class="btn btn-outline-secondary btn-sm ps-button" href="#rating-reference">${tr('그래프에서 내 위치 보기 ↓', 'View position in charts ↓')}</a></div>
-        <div class="ps-score-grid">${scoreCard('xRating', rating?.xRating, rating?.xRating, rating ? tr(`상위 약 ${n(100 - rating.xRating, 2)}% · 종합 백분위`, `Top ~${n(100 - rating.xRating, 2)}% · overall percentile`) : tr(`${data.minBattles}전 이상부터 산정`, `Requires ${data.minBattles}+ battles`), true)}
-            ${scoreCard('xWin', rating?.xWin, rating?.xWin, tr('승률의 백분위', 'Win rate percentile'))}
-            ${scoreCard('xSunk', rating?.xSunk, rating?.xSunk, tr('평균 CV+BB+SS 격침의 백분위', 'Average CV+BB+SS sunk percentile'))}</div>
+        <div class="ps-score-grid">${scoreCard('xRating', rating?.xRating, 'overall', rating ? tr(`상위 약 ${n(100 - rating.xRating, 2)}% · 종합 백분위`, `Top ~${n(100 - rating.xRating, 2)}% · overall percentile`) : tr(`${data.minBattles}전 이상부터 산정`, `Requires ${data.minBattles}+ battles`))}
+            ${scoreCard('xWin', rating?.xWin, 'overall', tr('승률의 백분위', 'Win rate percentile'))}
+            ${scoreCard('xSunk', rating?.xSunk, 'overall', tr('평균 CV+BB+SS 격침의 백분위', 'Average CV+BB+SS sunk percentile'))}</div>
         ${rating ? '' : `<p class="ps-muted mt-3">${tr(`현재 ${n(player.battles)}전으로 레이팅 산정 대상이 아닙니다. 공식 전적은 아래에서 확인할 수 있습니다.`, `Unrated: ${n(player.battles)} battles. Official statistics are available below.`)}</p>`}
         <dl class="ps-major-grid"><div><dt>${tr('승률 · WinRate', 'Win rate')}</dt><dd>${n(player.winRate, 2)}${player.winRate == null ? '' : '%'}</dd><small>${n(player.win)}${tr('승', ' wins')}</small></div>
             <div><dt>${tr('전투 수 · Battles', 'Battles')}</dt><dd>${n(player.battles)}</dd><small>${tr('누적 전투', 'Lifetime battles')}</small></div>
@@ -134,9 +184,9 @@ function renderRecent(player) {
     const stats = player.recent, scope = data.modes.recent, rating = stats.rating;
     return `<section id="recent-statistics" class="card sailor-card ps-panel"><h3 class="card-header">${tr('최근 전적', 'Recent · Period statistics')}</h3><div class="card-body">
         <p class="ps-muted">${esc(scopeDescription('recent'))}</p>
-        <div class="ps-score-grid">${scoreCard('xRating', rating?.xRating, rating?.xRating, tr('최근 종합 백분위', 'Recent overall percentile'), true)}
-        ${scoreCard('xWin', rating?.xWin, rating?.xWin, tr('최근 승률 백분위', 'Recent win rate percentile'))}
-        ${scoreCard('xSunk', rating?.xSunk, rating?.xSunk, tr('최근 평균 격침 백분위', 'Recent average sunk percentile'))}</div>
+        <div class="ps-score-grid">${scoreCard('xRating', rating?.xRating, 'recent', tr('최근 종합 백분위', 'Recent overall percentile'))}
+        ${scoreCard('xWin', rating?.xWin, 'recent', tr('최근 승률 백분위', 'Recent win rate percentile'))}
+        ${scoreCard('xSunk', rating?.xSunk, 'recent', tr('최근 평균 격침 백분위', 'Recent average sunk percentile'))}</div>
         ${rating ? '' : `<p class="ps-muted mt-3">${esc(recentReason(stats.status, scope.minBattles))}</p>`}
         <dl class="ps-major-grid"><div><dt>${tr('승률 · WinRate', 'Win rate')}</dt><dd>${n(stats.winRate, 2)}${stats.winRate == null ? '' : '%'}</dd><small>${n(stats.win)}${tr('승', ' wins')}</small></div>
         <div><dt>${tr('전투 수 · Battles', 'Battles')}</dt><dd>${n(stats.battles)}</dd><small>${tr('기간 내 증가 전투', 'Additional battles in period')}</small></div>
