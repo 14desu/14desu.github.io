@@ -10,7 +10,7 @@
 (() => {
     const linksOnly = document.currentScript.hasAttribute("data-links-only");
     const localizedPages = ["/simulator.html", "/global_reload_cap_simulator.html", "/sonar_cap_simulator.html",
-        "/Statistics/global_player_statistics.html", "/Statistics/reference.html",
+        "/veteran_probability_simulator.html", "/Statistics/global_player_statistics.html", "/Statistics/reference.html",
         "/Statistics/server_stats.html", "/Statistics/leaderboard.html"];
     function updateLanguageLinks() {
         let language = document.documentElement.dataset.pageLanguage;
