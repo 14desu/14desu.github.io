@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page-language="en">
 
 <head>
 
@@ -17,10 +17,14 @@
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <meta name="description" content="" />
+  <meta name="description" content="Compare NavyFIELD veteran promotion probabilities by veteran count, Korean paid account status and event multipliers." />
+  <link rel="canonical" href="https://14desu.github.io/veteran_probability_simulator.html">
+  <link rel="alternate" hreflang="en" href="https://14desu.github.io/veteran_probability_simulator.html">
+  <link rel="alternate" hreflang="ko" href="https://14desu.github.io/veteran_probability_simulator_ko.html">
+  <link rel="alternate" hreflang="x-default" href="https://14desu.github.io/veteran_probability_simulator.html">
   <meta name="author" content="" />
   <meta name="keywords" content="Navyfield,Laboratory,네이비필드,계산기,g_dori">
-  <title data-nf-ko="네이비필드 사관심사확률 계산기">Navyfield Veteran Probability Simulator</title>
+  <title>Navyfield Veteran Probability Simulator</title>
   <link href="common/styles.css?v=20261018-1" rel="stylesheet">
     <link href="common/site.css?v=20261225-navbar" rel="stylesheet">
 
@@ -68,51 +72,54 @@
     <div id="layoutSidenav_content">
       <main>
         <div class="container-fluid px-3 py-3">
-          <h2 class="mt-2"><i class="fa-solid fa-percent"></i> <span data-nf-ko="사관심사확률 계산기">Veteran Probability Simulator</span></h2>
-            <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Display language"><button type="button" class="btn btn-outline-primary" data-calc-language="en">English</button><button type="button" class="btn btn-outline-primary" data-calc-language="ko">한국어</button></div>
+          <h1 class="mt-2 h2"><i class="fa-solid fa-percent"></i> <span>Veteran Probability Simulator</span></h1>
+          <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Display language">
+            <a class="btn btn-outline-primary active" aria-current="page" href="./veteran_probability_simulator.html" hreflang="en" lang="en" data-language="en">English</a>
+            <a class="btn btn-outline-primary" href="./veteran_probability_simulator_ko.html" hreflang="ko" lang="ko" data-language="ko">한국어</a>
+          </div>
           <section class="card veteran-card mb-3" aria-labelledby="veteran-intro-title">
-            <h3 class="card-header h6" id="veteran-intro-title" data-nf-ko="소개">Introduction</h3>
+            <h3 class="card-header h6" id="veteran-intro-title">Introduction</h3>
             <div class="card-body">
-              <p class="mb-2" data-nf-ko="한국의 확률형 아이템 정보공개 제도에 따라 네이비필드 한국 서버의 사관심사 성공 확률이 공개되었습니다.">Navyfield published the veteran promotion success rates for its Korean server under South Korea’s disclosure rules for probability-based items.</p>
-              <p class="mb-2" data-nf-ko="이 계산기는 공개된 확률에서 도출한 아래 공식을 사용합니다. 사관 수와 계정 유형에 따른 성공 확률을 아래 결과표에서 확인할 수 있습니다.">This calculator uses the formula derived from the published rates. The results table shows how the chance of success varies with the number of veterans and the account type.</p>
+              <p class="mb-2">Navyfield published the veteran promotion success rates for its Korean server under South Korea’s disclosure rules for probability-based items.</p>
+              <p class="mb-2">This calculator uses the formula derived from the published rates. The results table shows how the chance of success varies with the number of veterans and the account type.</p>
               <p class="mb-2 bg-light rounded px-3 py-2">
-                <strong data-nf-ko="기본 성공 확률(%)">Base success rate (%)</strong>
-                <span data-nf-ko="= 100 ÷ (3 + 사관 수² ÷ 320)">= 100 ÷ (3 + veteran count² ÷ 320)</span>
+                <strong>Base success rate (%)</strong>
+                <span>= 100 ÷ (3 + veteran count² ÷ 320)</span>
               </p>
-              <p class="mb-0"><strong data-nf-ko="글로벌 서버의 실제 사관심사 성공 확률은 한국 서버와 다를 수 있습니다.">Actual veteran promotion rates on the Global server may differ from those on the Korean server.</strong></p>
+              <p class="mb-0"><strong>Actual veteran promotion rates on the Global server may differ from those on the Korean server.</strong></p>
             </div>
           </section>
 
           <section class="card veteran-card mb-3" id="veteran-conversion-calc">
-            <div class="card-header"><span data-nf-ko="계산 조건">Calculation Settings</span></div>
+            <div class="card-header"><span>Calculation Settings</span></div>
             <div class="card-body">
               <form class="row g-3" onsubmit="return false;">
                 <div class="col-12 col-md-6">
-                  <div id="interval-label" class="form-label fw-bold"><span class="veteran-step-number">1.</span><span data-nf-ko="사관수 표시단위">Veteran Count Interval</span></div>
+                  <div id="interval-label" class="form-label fw-bold"><span class="veteran-step-number">1.</span><span>Veteran Count Interval</span></div>
                   <div class="btn-group w-100 veteran-intervals" role="group" aria-labelledby="interval-label">
                     <input type="radio" class="btn-check" name="interval" id="interval-10" value="10">
-                    <label class="btn btn-outline-primary" for="interval-10" data-nf-ko="10배수">Every 10</label>
+                    <label class="btn btn-outline-primary" for="interval-10">Every 10</label>
                     <input type="radio" class="btn-check" name="interval" id="interval-5" value="5">
-                    <label class="btn btn-outline-primary" for="interval-5" data-nf-ko="5배수">Every 5</label>
+                    <label class="btn btn-outline-primary" for="interval-5">Every 5</label>
                     <input type="radio" class="btn-check" name="interval" id="interval-1" value="1">
-                    <label class="btn btn-outline-primary" for="interval-1" data-nf-ko="전부">All</label>
+                    <label class="btn btn-outline-primary" for="interval-1">All</label>
                     <input type="radio" class="btn-check" name="interval" id="interval-custom" value="custom" checked>
-                    <label class="btn btn-outline-primary" for="interval-custom" data-nf-ko="직접입력">Custom</label>
+                    <label class="btn btn-outline-primary" for="interval-custom">Custom</label>
                   </div>
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="Demical_Place_Input"><span class="veteran-step-number">2.</span><span data-nf-ko="확률표시 소수점이하 자리수">Probability Decimal Places</span></label>
+                  <label class="form-label fw-bold" for="Demical_Place_Input"><span class="veteran-step-number">2.</span><span>Probability Decimal Places</span></label>
                   <input type="number" id="Demical_Place_Input" class="form-control" step="1" min="0" max="9" value="5" required>
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="event-A"><span class="veteran-step-number">3.</span><span data-nf-ko="이벤트 배율A">Event Multiplier A</span></label>
+                  <label class="form-label fw-bold" for="event-A"><span class="veteran-step-number">3.</span><span>Event Multiplier A</span></label>
                   <div class="input-group">
                     <input type="number" id="event-A" class="form-control" min="0" max="500" step="1" value="350" aria-describedby="unit-A" required>
                     <span class="input-group-text" id="unit-A">%</span>
                   </div>
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold" for="event-B"><span class="veteran-step-number">4.</span><span data-nf-ko="이벤트 배율B">Event Multiplier B</span></label>
+                  <label class="form-label fw-bold" for="event-B"><span class="veteran-step-number">4.</span><span>Event Multiplier B</span></label>
                   <div class="input-group">
                     <input type="number" id="event-B" class="form-control" min="0" max="500" step="1" value="400" aria-describedby="unit-B" required>
                     <span class="input-group-text" id="unit-B">%</span>
@@ -123,18 +130,18 @@
           </section>
 
           <section class="card veteran-card mb-3">
-            <div class="card-header"><span data-nf-ko="계산 결과">Probability Results</span></div>
+            <div class="card-header"><span>Probability Results</span></div>
             <div class="card-body">
-              <p class="small text-muted mb-2" data-nf-ko="한국 유료계정은 기본 확률의 110%입니다. 이벤트 배율A와 B는 각각 기본 확률에 적용하며, 성공 확률은 최대 100%입니다.">Korean paid accounts use 110% of the base rate. Event multipliers A and B each apply to the base rate. Success rates are capped at 100%.</p>
+              <p class="small text-muted mb-2">Korean paid accounts use 110% of the base rate. Event multipliers A and B each apply to the base rate. Success rates are capped at 100%.</p>
               <div class="veteran-table-wrap">
                 <table id="VETERANOUPUTTABLE" class="table table-sm mb-0">
                   <thead>
                     <tr>
-                      <th scope="col" id="veteran-count-heading" data-nf-ko="사관 수">Veterans</th>
-                      <th scope="col" data-nf-ko="기본 확률">Base Rate</th>
-                      <th scope="col" data-nf-ko="한국 유료계정">Korean Paid Account</th>
-                      <th scope="col"><span data-nf-ko="이벤트 배율A">Event Multiplier A</span> <small id="ratio-A"></small></th>
-                      <th scope="col"><span data-nf-ko="이벤트 배율B">Event Multiplier B</span> <small id="ratio-B"></small></th>
+                      <th scope="col" id="veteran-count-heading">Veterans</th>
+                      <th scope="col">Base Rate</th>
+                      <th scope="col">Korean Paid Account</th>
+                      <th scope="col"><span>Event Multiplier A</span> <small id="ratio-A"></small></th>
+                      <th scope="col"><span>Event Multiplier B</span> <small id="ratio-B"></small></th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -144,12 +151,12 @@
           </section>
 
           <section class="card veteran-card mb-3">
-            <div class="card-header"><span data-nf-ko="안내 및 참고자료">Notes &amp; References</span></div>
+            <div class="card-header"><span>Notes &amp; References</span></div>
             <div class="card-body text-muted">
-              <p class="mb-2"><i class="fa-solid fa-code me-2"></i><span data-nf-ko="사관심사확률 공식 도출 완료, 소수점 이하 9자리까지 계산할 수 있습니다.">The calculator displays veteran promotion probabilities to up to nine decimal places.</span></p>
-              <p class="mb-2"><i class="fa-solid fa-scale-balanced me-2"></i><a href="https://gall.dcinside.com/board/view/?id=nf&no=369673"><span data-nf-ko="확률 표시 변경">Probability Display Update</span></a> : <span data-nf-ko="게임물관리위원회 · 게임사">Game Rating and Administration Committee · Game Operator</span> · g_dori</p>
-              <p class="mb-2"><i class="fa-solid fa-house-signal me-2"></i><a href="https://www.navyfield.co.kr:444/board/view.asp?Num=427804&Sort=Z01"><span data-nf-ko="공식 홈페이지 공지">Official Website Notice</span></a> : <span data-nf-ko="2025/04 업데이트">Updated April 2025</span></p>
-              <p class="mb-0"><i class="fa-solid fa-book-open me-2"></i><a href="https://www.mcst.go.kr/kor/s_notice/notice/noticeView.jsp?pSeq=17856"><span data-nf-ko="관련 법안">Related Regulations</span></a> : <span data-nf-ko="확률형 아이템 정보공개 관련 해설서">Guide to probability-based item disclosure</span></p>
+              <p class="mb-2"><i class="fa-solid fa-code me-2"></i><span>The calculator displays veteran promotion probabilities with up to nine decimal places.</span></p>
+              <p class="mb-2"><i class="fa-solid fa-scale-balanced me-2"></i><a href="https://gall.dcinside.com/board/view/?id=nf&no=369673"><span>Probability Display Update</span></a> : <span>Game Rating and Administration Committee · Game Operator</span> · g_dori</p>
+              <p class="mb-2"><i class="fa-solid fa-house-signal me-2"></i><a href="https://www.navyfield.co.kr:444/board/view.asp?Num=427804&Sort=Z01"><span>Official Website Notice</span></a> : <span>Updated April 2025</span></p>
+              <p class="mb-0"><i class="fa-solid fa-book-open me-2"></i><a href="https://www.mcst.go.kr/kor/s_notice/notice/noticeView.jsp?pSeq=17856"><span>Related Regulations</span></a> : <span>Guide to probability-based item disclosure</span></p>
             </div>
           </section>
         </div>
@@ -166,8 +173,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
     crossorigin="anonymous"></script>
   <script src="./common/site-language.js?v=20261230-2"></script>
-<script src="./common/scripts.js?v=20261230-2"></script>
-  <script src="./veteran_probability_simulator.js?v=20261230-2"></script>
+  <script src="./common/scripts.js?v=20261230-3"></script>
+  <script src="./veteran_probability_simulator.js?v=20261230-3"></script>
 </body>
 
 </html>

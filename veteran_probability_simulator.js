@@ -54,6 +54,24 @@
 
   // Keep custom entries when switching between intervals.
   const customRows = [100, 150, 200, 250, 300, 350, 400, 450].map(count => makeRow(count, true));
+
+  const intervals = [...document.querySelectorAll('input[name="interval"]')];
+  const customCounts = customRows.map(row => row.querySelector("input"));
+  const saved = nfSiteLanguage.takeTransfer();
+  if (saved) {
+    const selected = intervals.find(button => button.value === saved.interval);
+    if (selected) selected.checked = true;
+    decimals.value = saved.digits;
+    events.forEach(({ input }, i) => { input.value = saved.events[i]; });
+    customCounts.forEach((input, i) => { input.value = saved.counts[i]; });
+  }
+  nfSiteLanguage.onTransfer(() => ({
+    interval: intervals.find(button => button.checked).value,
+    digits: decimals.value,
+    events: events.map(({ input }) => input.value),
+    counts: customCounts.map(input => input.value),
+  }));
+
   function showInterval() {
     const interval = document.querySelector('input[name="interval"]:checked').value;
     if (interval === "custom") {
@@ -68,7 +86,7 @@
     renderResults();
   }
 
-  document.querySelectorAll('input[name="interval"]').forEach(button => button.addEventListener("change", showInterval));
+  intervals.forEach(button => button.addEventListener("change", showInterval));
   document.getElementById("veteran-conversion-calc").addEventListener("input", event => {
     if (event.target.type === "number") renderResults();
   });
